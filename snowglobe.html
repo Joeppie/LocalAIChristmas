@@ -114,6 +114,8 @@
   .engine-list { display: grid; gap: 5px; margin-top: 6px; }
   .engine-row { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--panel-border); cursor: default; }
   .engine-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #4ade80; cursor: default; }
+  .engine-row.clickable, .model-row.clickable { cursor: pointer; }
+  .engine-row.clickable:hover, .model-row.clickable:hover { background: rgba(255, 209, 102, 0.12); outline: 1px solid rgba(255, 209, 102, 0.45); }
   .engine-name { font-weight: 700; font-size: 14.5px; }
   #detail .offload { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
   #detail .tag {
@@ -1758,9 +1760,9 @@ function selectGift(gift) {
     <div class="meta"><b>For:</b> ${gift.who || gift.family}</div>
     <p><b>Why:</b> ${gift.why || gift.note}</p>
     <p>${gift.note}</p>
-    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<label class="engine-row"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></label>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
+    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<div class="engine-row clickable" data-gift="${engine.name}" title="Open ${engine.name}"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></div>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
     ${isModel ? '' : linkHtml}
-    ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs</div><div class="model-list">${gift.models.map((m) => `<div class="model-row"><span class="model-name">${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`).join('')}</div>` : ''}
+    ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs</div><div class="model-list">${gift.models.map((m) => `<div class="model-row" data-gift="${m.name}"><span class="model-name">${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`).join('')}</div>` : ''}
     ${gift.offload ? `<p class="offload"><b>Multi-card / offload:</b> ${gift.offload}</p>` : ''}
     ${isModel ? linkHtml : ''}
     <div class="tags">
@@ -1768,6 +1770,14 @@ function selectGift(gift) {
       <span class="tag">${gift.family}</span>
       <span class="tag">motif: ${gift.motif}</span>
     </div>`;
+  // Referenced engines/models in the card are clickable: open that gift.
+  detailEl.querySelectorAll('.engine-row, .model-row').forEach((row) => {
+    const target = GIFTS.find((g) => g.name === row.dataset.gift || ENGINE_ALIASES[row.dataset.gift] === g.name);
+    if (!target) return;
+    row.classList.add('clickable');
+    row.title = 'Open ' + target.name;
+    row.addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') selectGift(target); });
+  });
   refreshHighlight();
 }
 
