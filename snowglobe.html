@@ -1292,12 +1292,27 @@ function rankLabel(gift) {
   if (gift.kind === 'model') return { text: liveState.polledOnce ? 'unranked' : 'checking…', ranked: false };
   return { text: '', ranked: false };
 }
+// Engine importance when hardware is picked: Basalt first (the local
+// flagship), then its Ada fork, then the pack engines, then the rest.
+const ENGINE_PRIORITY = { Basalt: 0, 'Basalt-Ada': 1, PolyStrata: 2, Strata: 3, 'llama.cpp': 4, AdaStack: 5, Ollama: 6, vLLM: 7, SGLang: 8 };
 function buildGiftList() {
   const scroll = listEl.scrollTop;
   listEl.innerHTML = '';
   listItems.clear();
   const rankKey = (g) => (g.live?.rank ?? g.arena?.rank ?? (g.kind === 'model' ? 100000 : 200000));
-  [...GIFTS].sort((a, b) => rankKey(a) - rankKey(b) || a.name.localeCompare(b.name)).forEach((gift) => {
+  const compareGifts = (a, b) => {
+    if (!hardwareState) return rankKey(a) - rankKey(b) || a.name.localeCompare(b.name);
+    // Hardware picked: compatible engines first (by importance), then
+    // compatible models by rank, then everything else.
+    const group = (g) => checkGift(g, hardwareState).ok
+      ? (g.kind === 'engine' ? 0 : 1)
+      : (g.kind === 'engine' ? 3 : 2);
+    if (group(a) !== group(b)) return group(a) - group(b);
+    if (a.kind === 'engine' && b.kind === 'engine')
+      return (ENGINE_PRIORITY[a.name] ?? 99) - (ENGINE_PRIORITY[b.name] ?? 99) || a.name.localeCompare(b.name);
+    return rankKey(a) - rankKey(b) || a.name.localeCompare(b.name);
+  };
+  [...GIFTS].sort(compareGifts).forEach((gift) => {
     const li = document.createElement('li');
     if (gift.mystery) {
       const mark = document.createElement('span');
@@ -1717,6 +1732,7 @@ function applyHardware() {
   if (!os || !dev || !ram) {
     hardwareState = null;
     document.getElementById('hwSummary').textContent = 'Pick your hardware — matching gifts stay bright, the rest dim.';
+    buildGiftList(); // back to leaderboard order
     presents.forEach((pr) => pr.traverse((o) => { if (o.material) { o.material.transparent = o.material.userData._t ?? false; o.material.opacity = o.material.userData._o ?? 1; } }));
     listItems.forEach((li) => { li.classList.remove('ok', 'no'); li.querySelector('.verdict').textContent = ''; });
     if (selected) selectGift(selected);
@@ -1735,6 +1751,7 @@ function applyHardware() {
   });
   document.getElementById('hwSummary').innerHTML =
     `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${dev.mem ? dev.mem + ' GB unified' : ram + ' GB RAM'}.`;
+  buildGiftList(); // re-sort: compatible engines (Basalt first), then compatible models
   listItems.forEach((li, name) => {
     const v = checkGift(GIFTS.find((g) => g.name === name), hardwareState);
     li.classList.toggle('ok', v.ok); li.classList.toggle('no', !v.ok);
