@@ -111,6 +111,10 @@
   .model-name { font-weight: 700; font-size: 14.5px; }
   .model-vram { font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
   .model-note { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .engine-list { display: grid; gap: 5px; margin-top: 6px; }
+  .engine-row { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--panel-border); cursor: default; }
+  .engine-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #4ade80; cursor: default; }
+  .engine-name { font-weight: 700; font-size: 14.5px; }
   #detail .offload { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
   #detail .tag {
     font-size: 12.5px; padding: 4px 9px; border-radius: 999px;
@@ -302,6 +306,15 @@ const GIFTS = [
       { name: 'DeepSeek-V4.1-Flash 1214 STQ-2.250bpw', vram: '12 GB+', note: 'Ada main ✅; Ada peer untested; Blackwell peer ✅.' },
     ],
     offload: 'Ada (sm_89) main card accepts an Ada peer (untested) or a Blackwell peer (recommended); a Blackwell main card can also take an Ada card as the expert tier (-DPEER_ADA=ON). MoE experts live in system RAM and are computed on a peer GPU where available.' },
+  { name: 'MegaCapybara', family: 'perkel666', kind: 'engine', color: '#b45309', ribbon: '#fbbf24', motif: 'star',
+    who: 'RTX 5090 owners running many coding agents at once',
+    why: 'The fastest inference engine for Qwen3.8-27B and Qwen3.8 Flash-Next on the RTX 5090: 500+ tokens/s for one agent and up to 2,800 for a team of twelve, contexts up to 1M tokens, with a launcher that shows what every setting costs.',
+    url: 'https://github.com/perkel666/MegaCapybara', note: 'RTX 5090 only (MXFP4/MXFP6 kernels the card computes natively), Windows 11 x64 or Linux x86-64. 32 GB RAM minimum (64 GB for Flash-Next), 15-30 GB of disk per model.',
+    models: [
+      { name: 'Qwen3.8-27B', vram: '32 GB', note: 'Tiny 540 / Small 495 / Medium 440 / Large 377 / XXL 313 tokens/s for one agent (greedy, thinking off, overclocked card); up to 12 agents on one shared context pool.' },
+      { name: 'Qwen3.8 Flash-Next', vram: '32 GB', note: '64 GB RAM and 65-80 GB of disk; same shared-pool, continuous-batching serving.' },
+    ],
+    offload: 'Single RTX 5090: no multi-card offload. Idle conversations evict from VRAM to RAM, then to disk (queue-aware Belady-style eviction); preemption swaps the youngest agent whole to RAM and resumes without recompute.' },
   { name: 'Strata', family: 'Niko1221', kind: 'engine', color: '#9f1239', ribbon: '#38bdf8', motif: 'tree',
     who: 'Consumer hardware of any brand — Intel, AMD, NVIDIA, Apple', why: 'Big AI models on any consumer hardware: one-click install for Windows / Linux / Mac.',
     url: 'https://github.com/Niko1221/Strata', note: 'Strata mainline runs one model (Qwen3.8-Flash-Next) in several quant sizes; RAM decides which size fits, not the card (docs/MODELS.md).',
@@ -378,6 +391,7 @@ const LOGOS = {
   "llama.cpp": "data:image/svg+xml;charset=utf-8,%3Csvg%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20transform%3D%22translate%2810.24%2010.24%29%20scale%280.96%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M244.95%208C215.233%208%20187.774%2023.8591%20172.923%2049.5999L95.6009%20183.625C60.2162%20244.959%20104.481%20321.6%20175.29%20321.6H208L316.977%20132.708C348.959%2077.2719%20308.95%208%20244.95%208ZM208%20321.6H351.947C415.982%20321.6%20456.013%20390.91%20424.013%20446.377C409.155%20472.132%20381.681%20488%20351.947%20488H271.29C200.481%20488%20156.216%20411.359%20191.601%20350.026L208%20321.6Z%22%20fill%3D%22%23111111%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M208%20321.6H16L106.462%20164.8L208%20321.6Z%22%20fill%3D%22%23111111%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M388.923%208L208%20321.6L253.6%208H388.923Z%22%20fill%3D%22%23111111%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M304%20488H112L202.462%20331.2L304%20488Z%22%20fill%3D%22%23111111%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M496%20321.6H208L419.399%20454.4L496%20321.6Z%22%20fill%3D%22%23111111%22%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E%0A",
   "Basalt": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%20role%3D%22img%22%20aria-label%3D%22basalt%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22ember%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFC566%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%23F2662B%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23C9461C%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230E1114%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2247.59%2C23.90%2054.60%2C27.95%2054.60%2C36.05%2047.59%2C40.10%2040.57%2C36.05%2040.57%2C27.95%22%20fill%3D%22%232C353E%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2239.79%2C37.40%2046.81%2C41.45%2046.81%2C49.55%2039.79%2C53.60%2032.78%2C49.55%2032.78%2C41.45%22%20fill%3D%22%23222A31%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2224.21%2C37.40%2031.22%2C41.45%2031.22%2C49.55%2024.21%2C53.60%2017.19%2C49.55%2017.19%2C41.45%22%20fill%3D%22%232C353E%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2216.41%2C23.90%2023.43%2C27.95%2023.43%2C36.05%2016.41%2C40.10%209.40%2C36.05%209.40%2C27.95%22%20fill%3D%22%23222A31%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2224.21%2C10.40%2031.22%2C14.45%2031.22%2C22.55%2024.21%2C26.60%2017.19%2C22.55%2017.19%2C14.45%22%20fill%3D%22%233A4550%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2239.79%2C10.40%2046.81%2C14.45%2046.81%2C22.55%2039.79%2C26.60%2032.78%2C22.55%2032.78%2C14.45%22%20fill%3D%22%232C353E%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2232.00%2C23.90%2039.01%2C27.95%2039.01%2C36.05%2032.00%2C40.10%2024.99%2C36.05%2024.99%2C27.95%22%20fill%3D%22url%28%23ember%29%22%2F%3E%0A%3C%2Fsvg%3E%0A",
   "Basalt-Ada": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%20role%3D%22img%22%20aria-label%3D%22basalt%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22ember%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFC566%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%23F2662B%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23C9461C%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230E1114%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2247.59%2C23.90%2054.60%2C27.95%2054.60%2C36.05%2047.59%2C40.10%2040.57%2C36.05%2040.57%2C27.95%22%20fill%3D%22%232C353E%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2239.79%2C37.40%2046.81%2C41.45%2046.81%2C49.55%2039.79%2C53.60%2032.78%2C49.55%2032.78%2C41.45%22%20fill%3D%22%23222A31%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2224.21%2C37.40%2031.22%2C41.45%2031.22%2C49.55%2024.21%2C53.60%2017.19%2C49.55%2017.19%2C41.45%22%20fill%3D%22%232C353E%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2216.41%2C23.90%2023.43%2C27.95%2023.43%2C36.05%2016.41%2C40.10%209.40%2C36.05%209.40%2C27.95%22%20fill%3D%22%23222A31%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2224.21%2C10.40%2031.22%2C14.45%2031.22%2C22.55%2024.21%2C26.60%2017.19%2C22.55%2017.19%2C14.45%22%20fill%3D%22%233A4550%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2239.79%2C10.40%2046.81%2C14.45%2046.81%2C22.55%2039.79%2C26.60%2032.78%2C22.55%2032.78%2C14.45%22%20fill%3D%22%232C353E%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%2232.00%2C23.90%2039.01%2C27.95%2039.01%2C36.05%2032.00%2C40.10%2024.99%2C36.05%2024.99%2C27.95%22%20fill%3D%22url%28%23ember%29%22%2F%3E%0A%3C%2Fsvg%3E%0A",
+  "MegaCapybara": "data:image/png;base64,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",
   "Strata": "data:image/svg+xml;charset=utf-8,%3Csvg%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Ac2pa%3D%22http%3A%2F%2Fc2pa.org%2Fmanifest%22%3E%3Cmetadata%3E%3Cc2pa%3Amanifest%3EAAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphMDVjZTRiMy1kMzkzLTQ3ZTAtOWFiNC1kNDJmZGY3NDRjYzkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaC2a1UdC%2FcBTeUATypsPIqUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkMDgzMGZmNC00ZjUwLTQ3OTctODRjNS0wNWJiNmM4OWI2Y2FscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoJwpncjU%2BR9H%2BmkZReApRlwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggm3QxYC3FmOM9Y608%2FtEMtQ61SSx2Yu%2BqgBRCbvKkwH6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaINLT0NGX3pV0GGv30aMj%2FgAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRNAAAAAAAAAAAAAAAAAGRoYXNoWCCNUsmAxG8AZxOBVXGnsKahtgX2xWV5mIatL4OHcjVUv2RuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBieZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmEwNWNlNGIzLWQzOTMtNDdlMC05YWI0LWQ0MmZkZjc0NGNjOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQyODk4NjdjLTg3YzAtNGJlMy05Yjg1LWQ4MWY0YTdjZmYxYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCbdDFgLcWY4z1jrTz%2B0Qy1DrVJLHZi76qAFEJu8qTAfqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg9iIFnMQyCwvaDW%2Fr4lZSIgnLs%2FrwCTs4IjU%2FmHhCo9iiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggk9hHzjJkw5sW8T2oTVOPK2B%2BEnfyS6IGH7UEXgGBnJx0Y2xhaW1fZ2VuZXJhdG9yX2luZm%2BjZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g%2FoGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd%2F3cyjxFA3Qo5S46fX0%2FihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB%2FwQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB%2FwQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj%2BOPEz5o%2BnMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn%2FaArXyTwFAZfKrPzxF2vPoJNf1%2BUCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9%2B1rdDwSPLMOPOjKuiXjoU%2FpUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLhyiCO2PPhKEWx%2BVcSEBcj9iriXz8mzg0Zcsjytnq8iXi%2F3uZgmdrFB%2BJTrllaJNkcImPnuyuE%2FB98Dt4yDAbo%3D%3C%2Fc2pa%3Amanifest%3E%3C%2Fmetadata%3E%0A%3Crect%20x%3D%2211%22%20y%3D%229%22%20width%3D%2226%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23221e1f%22%3E%3C%2Frect%3E%3Crect%20x%3D%225%22%20y%3D%2220.5%22%20width%3D%2238%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%2310b981%22%3E%3C%2Frect%3E%3Crect%20x%3D%2211%22%20y%3D%2232%22%20width%3D%2226%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23221e1f%22%3E%3C%2Frect%3E%0A%3C%2Fsvg%3E",
   "PolyStrata": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%0A%20%20%3C%21--%20The%20tab%20icon%3A%20the%20layer%20stack%20the%20app%27s%20panels%20use%20%28serve%2Fweb%2Fsprite.svg%2C%20i-layers%29%2C%0A%20%20%20%20%20%20%20drawn%20bold%20enough%20to%20stay%20readable%20at%2016%20px.%20--%3E%0A%20%20%3Cpath%20d%3D%22M16%202.38%2028.42%209.08%2016%2015.78%203.58%209.08Z%22%20fill%3D%22%2310b981%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.58%2014.8%2016%2021.5%2028.42%2014.8%22%20fill%3D%22none%22%20stroke%3D%22%2310b981%22%20stroke-width%3D%223.67%22%0A%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M3.58%2021.28%2016%2027.98%2028.42%2021.28%22%20fill%3D%22none%22%20stroke%3D%22%2310b981%22%20stroke-width%3D%223.67%22%0A%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%220.78%22%2F%3E%0A%3C%2Fsvg%3E%0A",
   "Ollama": "data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22currentColor%22%20fill-rule%3D%22evenodd%22%20height%3D%221em%22%20style%3D%22flex%3Anone%3Bline-height%3A1%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%221em%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EOllama%3C%2Ftitle%3E%3Cpath%20d%3D%22M7.905%201.09c.216.085.411.225.588.41.295.306.544.744.734%201.263.191.522.315%201.1.362%201.68a5.054%205.054%200%20012.049-.636l.051-.004c.87-.07%201.73.087%202.48.474.101.053.2.11.297.17.05-.569.172-1.134.36-1.644.19-.52.439-.957.733-1.264a1.67%201.67%200%2001.589-.41c.257-.1.53-.118.796-.042.401.114.745.368%201.016.737.248.337.434.769.561%201.287.23.934.27%202.163.115%203.645l.053.04.026.019c.757.576%201.284%201.397%201.563%202.35.435%201.487.216%203.155-.534%204.088l-.018.021.002.003c.417.762.67%201.567.724%202.4l.002.03c.064%201.065-.2%202.137-.814%203.19l-.007.01.01.024c.472%201.157.62%202.322.438%203.486l-.006.039a.651.651%200%2001-.747.536.648.648%200%2001-.54-.742c.167-1.033.01-2.069-.48-3.123a.643.643%200%2001.04-.617l.004-.006c.604-.924.854-1.83.8-2.72-.046-.779-.325-1.544-.8-2.273a.644.644%200%2001.18-.886l.009-.006c.243-.159.467-.565.58-1.12a4.229%204.229%200%2000-.095-1.974c-.205-.7-.58-1.284-1.105-1.683-.595-.454-1.383-.673-2.38-.61a.653.653%200%2001-.632-.371c-.314-.665-.772-1.141-1.343-1.436a3.288%203.288%200%2000-1.772-.332c-1.245.099-2.343.801-2.67%201.686a.652.652%200%2001-.61.425c-1.067.002-1.893.252-2.497.703-.522.39-.878.935-1.066%201.588a4.07%204.07%200%2000-.068%201.886c.112.558.331%201.02.582%201.269l.008.007c.212.207.257.53.109.785-.36.622-.629%201.549-.673%202.44-.05%201.018.186%201.902.719%202.536l.016.019a.643.643%200%2001.095.69c-.576%201.236-.753%202.252-.562%203.052a.652.652%200%2001-1.269.298c-.243-1.018-.078-2.184.473-3.498l.014-.035-.008-.012a4.339%204.339%200%2001-.598-1.309l-.005-.019a5.764%205.764%200%2001-.177-1.785c.044-.91.278-1.842.622-2.59l.012-.026-.002-.002c-.293-.418-.51-.953-.63-1.545l-.005-.024a5.352%205.352%200%2001.093-2.49c.262-.915.777-1.701%201.536-2.269.06-.045.123-.09.186-.132-.159-1.493-.119-2.73.112-3.67.127-.518.314-.95.562-1.287.27-.368.614-.622%201.015-.737.266-.076.54-.059.797.042zm4.116%209.09c.936%200%201.8.313%202.446.855.63.527%201.005%201.235%201.005%201.94%200%20.888-.406%201.58-1.133%202.022-.62.375-1.451.557-2.403.557-1.009%200-1.871-.259-2.493-.734-.617-.47-.963-1.13-.963-1.845%200-.707.398-1.417%201.056-1.946.668-.537%201.55-.849%202.485-.849zm0%20.896a3.07%203.07%200%2000-1.916.65c-.461.37-.722.835-.722%201.25%200%20.428.21.829.61%201.134.455.347%201.124.548%201.943.548.799%200%201.473-.147%201.932-.426.463-.28.7-.686.7-1.257%200-.423-.246-.89-.683-1.256-.484-.405-1.14-.643-1.864-.643zm.662%201.21l.004.004c.12.151.095.37-.056.49l-.292.23v.446a.375.375%200%2001-.376.373.375.375%200%2001-.376-.373v-.46l-.271-.218a.347.347%200%2001-.052-.49.353.353%200%2001.494-.051l.215.172.22-.174a.353.353%200%2001.49.051zm-5.04-1.919c.478%200%20.867.39.867.871a.87.87%200%2001-.868.871.87.87%200%2001-.867-.87.87.87%200%2001.867-.872zm8.706%200c.48%200%20.868.39.868.871a.87.87%200%2001-.868.871.87.87%200%2001-.867-.87.87.87%200%2001.867-.872zM7.44%202.3l-.003.002a.659.659%200%2000-.285.238l-.005.006c-.138.189-.258.467-.348.832-.17.692-.216%201.631-.124%202.782.43-.128.899-.208%201.404-.237l.01-.001.019-.034c.046-.082.095-.161.148-.239.123-.771.022-1.692-.253-2.444-.134-.364-.297-.65-.453-.813a.628.628%200%2000-.107-.09L7.44%202.3zm9.174.04l-.002.001a.628.628%200%2000-.107.09c-.156.163-.32.45-.453.814-.29.794-.387%201.776-.23%202.572l.058.097.008.014h.03a5.184%205.184%200%20011.466.212c.086-1.124.038-2.043-.128-2.722-.09-.365-.21-.643-.349-.832l-.004-.006a.659.659%200%2000-.285-.239h-.004z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E",
@@ -645,6 +659,29 @@ function makeGiftTexture(gift, logoImg = null) {
   return tex;
 }
 
+function makePaperTexture(gift) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 320;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fdfdf4'; ctx.fillRect(0, 0, 512, 320);
+  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 496, 304);
+  ctx.fillStyle = '#1f2937';
+  ctx.font = '900 58px system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const words = gift.name.split(' ');
+  const lines = []; let line = '';
+  for (const word of words) {
+    if (ctx.measureText(line + ' ' + word).width > 440 && line) { lines.push(line); line = word; }
+    else line = (line + ' ' + word).trim();
+  }
+  if (line) lines.push(line);
+  const step = 66;
+  lines.forEach((text, i) => ctx.fillText(text, 256, 160 + (i - (lines.length - 1) / 2) * step));
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  return tex;
+}
+
 /* ------------------------- present factory ------------------------- */
 
 const RIBBON_MODEL = 0xffd166;   // gold ribbon for models
@@ -684,6 +721,7 @@ function makePresent(gift) {
   box.castShadow = true;
   box.receiveShadow = true;
   box.userData.gift = gift;
+  group.userData.box = box;
   group.add(box);
 
   // Ribbon cross: two vertical bands wrapping the box + two bands on top.
@@ -738,8 +776,45 @@ function makePresent(gift) {
   frontLabel.position.set(0, 0, d / 2 + 0.012);
   frontLabel.userData.gift = gift;
   group.add(frontLabel);
+  group.userData.labels = [topLabel, frontLabel];
+
+  // Coal variant: shown when the picked hardware cannot run this gift.
+  // Lumpy dark block + a paper note carrying just the name.
+  const coalGeo = new THREE.BoxGeometry(w * 1.02, h * 1.02, d * 1.02, 3, 3, 3);
+  {
+    const pos = coalGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const jitter = (hash01(gift.name + 'coal' + i, 55) - 0.5) * 0.045;
+      pos.setXYZ(i, pos.getX(i) + jitter, pos.getY(i) + jitter, pos.getZ(i) + jitter);
+    }
+    coalGeo.computeVertexNormals();
+  }
+  const coal = new THREE.Mesh(coalGeo, new THREE.MeshStandardMaterial({
+    color: 0x17171a, roughness: 0.95, metalness: 0.05, flatShading: true,
+  }));
+  coal.castShadow = true; coal.receiveShadow = true;
+  coal.userData.gift = gift; coal.visible = false;
+  group.add(coal);
+  group.userData.coal = coal;
+  const paper = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.92, h * 0.88),
+    new THREE.MeshStandardMaterial({ map: makePaperTexture(gift), roughness: 0.9, metalness: 0.0 })
+  );
+  paper.position.set(0, 0, d / 2 + 0.02);
+  paper.userData.gift = gift; paper.visible = false;
+  group.add(paper);
+  group.userData.paper = paper;
 
   return group;
+}
+
+function setCoal(present, on) {
+  const u = present.userData;
+  if (u.coal) u.coal.visible = on;
+  if (u.box) u.box.visible = !on;
+  if (u.labels) u.labels.forEach((l) => { l.visible = !on; });
+  if (u.ribbons) u.ribbons.visible = !on;
+  if (u.paper) u.paper.visible = on;
 }
 
 /* ------------------------------ scene ------------------------------ */
@@ -1294,7 +1369,7 @@ function rankLabel(gift) {
 }
 // Engine importance when hardware is picked: Basalt first (the local
 // flagship), then its Ada fork, then the pack engines, then the rest.
-const ENGINE_PRIORITY = { Basalt: 0, 'Basalt-Ada': 1, PolyStrata: 2, Strata: 3, 'llama.cpp': 4, AdaStack: 5, Ollama: 6, vLLM: 7, SGLang: 8 };
+const ENGINE_PRIORITY = { Basalt: 0, 'Basalt-Ada': 1, MegaCapybara: 2, PolyStrata: 3, Strata: 4, 'llama.cpp': 5, AdaStack: 6, Ollama: 7, vLLM: 8, SGLang: 9 };
 function buildGiftList() {
   const scroll = listEl.scrollTop;
   listEl.innerHTML = '';
@@ -1564,6 +1639,7 @@ function selectGift(gift) {
     }
   }
   const isModel = gift.kind === 'model';
+  const linkHtml = `<p><a class="source-link" href="${gift.url}" target="_blank" rel="noopener">${gift.linkLabel || (isModel ? 'Open on Hugging Face' : 'Open on GitHub')} ↗</a>${gift.hfUrl ? ` <a class="source-link" href="${gift.hfUrl}" target="_blank" rel="noopener">Open on Hugging Face ↗</a>` : ''}</p>`;
   detailEl.style.display = 'block';
   detailEl.innerHTML = `
     <div class="kicker">${isModel ? 'Model' : 'Engine'} · ${gift.family}</div>
@@ -1573,9 +1649,11 @@ function selectGift(gift) {
     <div class="meta"><b>For:</b> ${gift.who || gift.family}</div>
     <p><b>Why:</b> ${gift.why || gift.note}</p>
     <p>${gift.note}</p>
+    ${isModel ? `<div class="kicker" style="margin-top:10px">Engines that run this</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<label class="engine-row"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></label>`).join('') || '<p class="meta">No engine on this page lists it yet.</p>'}</div>` : ''}
+    ${isModel ? '' : linkHtml}
     ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs</div><div class="model-list">${gift.models.map((m) => `<div class="model-row"><span class="model-name">${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`).join('')}</div>` : ''}
     ${gift.offload ? `<p class="offload"><b>Multi-card / offload:</b> ${gift.offload}</p>` : ''}
-    <p><a class="source-link" href="${gift.url}" target="_blank" rel="noopener">${gift.linkLabel || (isModel ? 'Open on Hugging Face' : 'Open on GitHub')} ↗</a>${gift.hfUrl ? ` <a class="source-link" href="${gift.hfUrl}" target="_blank" rel="noopener">Open on Hugging Face ↗</a>` : ''}</p>
+    ${isModel ? linkHtml : ''}
     <div class="tags">
       <span class="tag">${gift.kind}</span>
       <span class="tag">${gift.family}</span>
@@ -1677,6 +1755,7 @@ const HARDWARE_RULES = {
   'Basalt': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell'], minVRAM: 12, minRAM: 32, note: 'Blackwell (sm_120/sm_121) only — a 3090 is not enough.' },
   'Basalt-Ada': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['ada', 'blackwell'], minVRAM: 12, minRAM: 32, note: 'Ada (sm_89) or Blackwell main card — fork of Basalt. Source build only for now; a 3090 (Ampere) is not supported.' },
   'Strata': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple', 'intel'], gens: ['blackwell', 'ada', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel'], minVRAM: 12, minRAM: 32 },
+  'MegaCapybara': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell'], minVRAM: 32, minRAM: 32, note: 'RTX 5090 (32 GB) only — MXFP4/MXFP6 kernels; Flash-Next needs 64 GB RAM.' },
   'AdaStack': { os: ['windows'], makers: 'nvidia', gens: ['ada'], minVRAM: 12, minRAM: 16, note: 'sm_89 (Ada) only — standalone AdaStack backend, Windows 11 WDDM validated on a 16 GiB RTX 4090 laptop. Not a Basalt fork.' },
   'PolyStrata': { os: ['windows', 'linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2'], minVRAM: 8, minRAM: 16 },
   'Ollama': { os: ['windows', 'macos', 'linux'], makers: ['nvidia', 'amd', 'apple', 'intel', 'cpu'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel', 'cpu'], minVRAM: 4, minRAM: 8 },
@@ -1716,6 +1795,25 @@ function checkGift(gift, hw) {
   if (ram < r.minRAM) return { ok: false, reason: `needs ${r.minRAM} GB+ RAM (you have ${ram})` };
   return { ok: true, reason: r.note || 'fits' };
 }
+// Engines whose own model lists name this gift (or a generic GGUF/HF
+// catch-all). Names differ between engines: 'DeepSeek V4 Flash' is
+// DeepSeek-V4.1-Flash, 'GLM 5.3 Flash' is GLM-5.3-Flash, etc.
+const ENGINE_ALIASES = { 'DeepSeek V4 Flash': 'DeepSeek-V4.1-Flash', 'GLM 5.3 Flash': 'GLM-5.3-Flash', 'Gemma 4 26B-A4B': 'Gemma 4' };
+function enginesThatRun(gift) {
+  if (gift.kind !== 'model') return [];
+  const out = [];
+  for (const e of GIFTS.filter((g) => g.kind === 'engine' && g.models)) {
+    for (const m of e.models) {
+      const generic = m.name.startsWith('Any ');
+      if (generic || (ENGINE_ALIASES[m.name] || m.name) === gift.name) {
+        out.push({ engine: e, vram: m.vram, note: m.note, generic });
+        break;
+      }
+    }
+  }
+  return out.sort((a, b) => (ENGINE_PRIORITY[a.engine.name] ?? 99) - (ENGINE_PRIORITY[b.engine.name] ?? 99));
+}
+
 function hardwareVerdict(gift) {
   const v = checkGift(gift, hardwareState);
   if (v.unknown) return `<b style="color:#c4b5fd">? Unknown fit</b> — ${v.reason}`;
@@ -1733,7 +1831,7 @@ function applyHardware() {
     hardwareState = null;
     document.getElementById('hwSummary').textContent = 'Pick your hardware — matching gifts stay bright, the rest dim.';
     buildGiftList(); // back to leaderboard order
-    presents.forEach((pr) => pr.traverse((o) => { if (o.material) { o.material.transparent = o.material.userData._t ?? false; o.material.opacity = o.material.userData._o ?? 1; } }));
+    presents.forEach((pr) => setCoal(pr, false));
     listItems.forEach((li) => { li.classList.remove('ok', 'no'); li.querySelector('.verdict').textContent = ''; });
     if (selected) selectGift(selected);
     return;
@@ -1743,11 +1841,7 @@ function applyHardware() {
   presents.forEach((pr) => {
     const v = checkGift(pr.userData.gift, hardwareState);
     if (v.ok) good++;
-    pr.traverse((o) => {
-      if (!o.material) return;
-      if (o.material.userData._o === undefined) { o.material.userData._o = o.material.opacity; o.material.userData._t = o.material.transparent; }
-      o.material.transparent = !v.ok && !v.unknown; o.material.opacity = v.ok || v.unknown ? 1 : 0.25;
-    });
+    setCoal(pr, !v.ok && !v.unknown);
   });
   document.getElementById('hwSummary').innerHTML =
     `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${dev.mem ? dev.mem + ' GB unified' : ram + ' GB RAM'}.`;
