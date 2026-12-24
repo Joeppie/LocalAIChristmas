@@ -1495,6 +1495,27 @@ function updateCamAnim(dt) {
 function approachGift(present) {
   const home = present.userData.home.pos;
   const target = new THREE.Vector3(home.x, home.y + 1.4, home.z);
+  // If the gift is on the far side, swing around the tree first (same
+  // radius, target still the tree centre) so the camera never dollies
+  // through the foliage; only then dolly in to the gift.
+  const centre = new THREE.Vector3(0, 2.8, 0);
+  const rel = new THREE.Vector3().subVectors(camera.position, centre);
+  const giftAz = Math.atan2(home.x, home.z);
+  let dAz = (giftAz - Math.atan2(rel.x, rel.z)) % (Math.PI * 2);
+  if (dAz > Math.PI) dAz -= Math.PI * 2;
+  if (dAz < -Math.PI) dAz += Math.PI * 2;
+  if (Math.abs(dAz) > 0.35) {
+    const r = rel.length();
+    const polar = Math.acos(THREE.MathUtils.clamp(rel.y / r, -1, 1));
+    const theta = Math.atan2(rel.x, rel.z) + dAz;
+    const swingPos = new THREE.Vector3(
+      centre.x + r * Math.sin(polar) * Math.sin(theta),
+      centre.y + r * Math.cos(polar),
+      centre.z + r * Math.sin(polar) * Math.cos(theta));
+    camState = 'swing';
+    startCamAnim(swingPos, centre.clone(), 1.1, () => approachGift(present));
+    return;
+  }
   const dir = new THREE.Vector3().subVectors(camera.position, target).normalize();
   startCamAnim(target.clone().addScaledVector(dir, camera.aspect < 1 ? 8.5 : 6.5), target, 0.8, () => { camState = 'selected'; startFly(present, 'out'); });
 }
