@@ -144,10 +144,10 @@
     header .leaderboard-link { display: none; }
     #pickerPanel { padding: 10px 12px; }
     #picker select { padding: 7px 6px; font-size: 13px; }
-    #hwSummary { display: none; }
+    #hwSummary { font-size: 11.5px; } /* keep the run/no-run verdict visible on phones */
     aside.panel { padding: 10px 12px; }
     ul#giftList li { gap: 6px; padding: 7px 6px; font-size: 12.5px; }
-    ul#giftList li .rank { font-size: 10px; }
+    ul#giftList li .rank { display: none; } /* rail is narrow: verdict + badge carry the info */
     ul#giftList li img.logo { width: 19px; height: 19px; }
     #hint, #rankChart { display: none; }
     #detail {
@@ -1385,12 +1385,22 @@ function startFly(present, mode) {
     mode, t: 0, dur: mode === 'out' ? FLY_OUT : FLY_HOME,
   });
 }
-// Stuck to the camera: 4.2 units along the view direction, largest
-// readable face aimed dead at the camera (front for models, topside for
-// flat engine packs). Recomputed every frame, so the gift rides the orbit.
+// Portrait screens have a narrow horizontal field of view, so the stuck
+// gift sits farther away and smaller there than in landscape.
+const flyAttachDist = () => (camera.aspect < 1 ? 7.6 : 4.2);
+const flyScale = () => (camera.aspect < 1 ? 1.0 : 1.8);
+// Stuck to the camera along the view direction, largest readable face
+// aimed dead at the camera (front for models, topside for flat engine
+// packs). Recomputed every frame, so the gift rides the orbit.
 function flyDestOut(present) {
   const view = new THREE.Vector3().subVectors(controls.target, camera.position).normalize();
-  const dest = camera.position.clone().addScaledVector(view, 4.2);
+  const dest = camera.position.clone().addScaledVector(view, flyAttachDist());
+  if (camera.aspect < 1) {
+    // On phones the left rail covers screen centre: aim the stuck gift at
+    // NDC x = +0.45 (in the visible right area) instead of screen centre.
+    const right = new THREE.Vector3().crossVectors(view, new THREE.Vector3(0, 1, 0)).normalize();
+    dest.addScaledVector(right, 0.45 * flyAttachDist() * Math.tan(THREE.MathUtils.degToRad(22.5)) * camera.aspect);
+  }
   const yaw = Math.atan2(camera.position.x - dest.x, camera.position.z - dest.z);
   const elev = Math.atan2(camera.position.y - dest.y, Math.hypot(camera.position.x - dest.x, camera.position.z - dest.z));
   const pitch = present.userData.gift.kind === 'engine' ? Math.PI / 2 - elev : -elev;
@@ -1404,7 +1414,7 @@ function updateAttached(present, t) {
   present.rotation.y = d.yaw;
   present.rotation.x = d.pitch;
   present.rotation.z = 0;
-  present.scale.setScalar(1.8);
+  present.scale.setScalar(flyScale());
   if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(0);
 }
 function updateFlyAnims(dt) {
@@ -1420,7 +1430,7 @@ function updateFlyAnims(dt) {
       present.rotation.z = a.fromRot.z * (1 - e);
       // Ribbons shrink away so the label is fully readable up close.
       if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(a.fromRibbonScale * (1 - e));
-      present.scale.setScalar(a.fromScale + (1.8 - a.fromScale) * e); // grow big up close
+      present.scale.setScalar(a.fromScale + (flyScale() - a.fromScale) * e); // grow big up close
     } else {
       const home = present.userData.home;
       present.position.lerpVectors(a.fromPos, home.pos, e);
@@ -1486,7 +1496,7 @@ function approachGift(present) {
   const home = present.userData.home.pos;
   const target = new THREE.Vector3(home.x, home.y + 1.4, home.z);
   const dir = new THREE.Vector3().subVectors(camera.position, target).normalize();
-  startCamAnim(target.clone().addScaledVector(dir, 6.5), target, 0.8, () => { camState = 'selected'; startFly(present, 'out'); });
+  startCamAnim(target.clone().addScaledVector(dir, camera.aspect < 1 ? 8.5 : 6.5), target, 0.8, () => { camState = 'selected'; startFly(present, 'out'); });
 }
 
 function deselectGift() {
