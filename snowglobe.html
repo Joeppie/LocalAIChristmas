@@ -661,22 +661,35 @@ function makeGiftTexture(gift, logoImg = null) {
 
 function makePaperTexture(gift) {
   const canvas = document.createElement('canvas');
-  canvas.width = 512; canvas.height = 320;
+  canvas.width = 512; canvas.height = 640;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fdfdf4'; ctx.fillRect(0, 0, 512, 320);
-  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 496, 304);
-  ctx.fillStyle = '#1f2937';
-  ctx.font = '900 58px system-ui, sans-serif';
+  // Aged parchment: warm base, darker blotches, burnt edges.
+  ctx.fillStyle = '#f0e2bd'; ctx.fillRect(0, 0, 512, 640);
+  for (let i = 0; i < 26; i++) {
+    ctx.fillStyle = `rgba(150, 110, 50, ${0.04 + hash01(gift.name + 'stain' + i, 61) * 0.06})`;
+    ctx.beginPath();
+    ctx.ellipse(hash01(gift.name + 'sx' + i, 62) * 512, hash01(gift.name + 'sy' + i, 63) * 640,
+      30 + hash01(gift.name + 'sr' + i, 64) * 90, 20 + hash01(gift.name + 'sr2' + i, 65) * 60, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const edge = ctx.createRadialGradient(256, 320, 180, 256, 320, 400);
+  edge.addColorStop(0, 'rgba(120, 80, 30, 0)');
+  edge.addColorStop(1, 'rgba(120, 80, 30, 0.45)');
+  ctx.fillStyle = edge; ctx.fillRect(0, 0, 512, 640);
+  ctx.strokeStyle = '#8a5a22'; ctx.lineWidth = 6; ctx.strokeRect(16, 16, 480, 608);
+  ctx.strokeStyle = 'rgba(138, 90, 34, 0.6)'; ctx.lineWidth = 2; ctx.strokeRect(30, 30, 452, 580);
+  ctx.fillStyle = '#3b2a12';
+  ctx.font = '700 54px Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const words = gift.name.split(' ');
   const lines = []; let line = '';
   for (const word of words) {
-    if (ctx.measureText(line + ' ' + word).width > 440 && line) { lines.push(line); line = word; }
+    if (ctx.measureText(line + ' ' + word).width > 420 && line) { lines.push(line); line = word; }
     else line = (line + ' ' + word).trim();
   }
   if (line) lines.push(line);
-  const step = 66;
-  lines.forEach((text, i) => ctx.fillText(text, 256, 160 + (i - (lines.length - 1) / 2) * step));
+  const step = 68;
+  lines.forEach((text, i) => ctx.fillText(text, 256, 320 + (i - (lines.length - 1) / 2) * step));
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   return tex;
@@ -779,42 +792,94 @@ function makePresent(gift) {
   group.userData.labels = [topLabel, frontLabel];
 
   // Coal variant: shown when the picked hardware cannot run this gift.
-  // Lumpy dark block + a paper note carrying just the name.
-  const coalGeo = new THREE.BoxGeometry(w * 1.02, h * 1.02, d * 1.02, 3, 3, 3);
+  // No black package: a slightly curled parchment carrying the name,
+  // standing where the gift was, with lumps of coal scattered at its feet.
+  const parchmentGeo = new THREE.PlaneGeometry(w * 0.98, Math.max(h * 1.35, 0.85), 8, 1);
   {
-    const pos = coalGeo.attributes.position;
+    const pos = parchmentGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const jitter = (hash01(gift.name + 'coal' + i, 55) - 0.5) * 0.045;
-      pos.setXYZ(i, pos.getX(i) + jitter, pos.getY(i) + jitter, pos.getZ(i) + jitter);
+      const fx = pos.getX(i) / (w * 0.49); // -1..1 across the sheet
+      pos.setZ(i, 0.14 * fx * fx); // edges curl toward the viewer
     }
-    coalGeo.computeVertexNormals();
+    parchmentGeo.computeVertexNormals();
   }
-  const coal = new THREE.Mesh(coalGeo, new THREE.MeshStandardMaterial({
-    color: 0x17171a, roughness: 0.95, metalness: 0.05, flatShading: true,
+  const parchment = new THREE.Mesh(parchmentGeo, new THREE.MeshStandardMaterial({
+    map: makePaperTexture(gift), roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide,
   }));
-  coal.castShadow = true; coal.receiveShadow = true;
-  coal.userData.gift = gift; coal.visible = false;
-  group.add(coal);
-  group.userData.coal = coal;
-  const paper = new THREE.Mesh(
-    new THREE.PlaneGeometry(w * 0.92, h * 0.88),
-    new THREE.MeshStandardMaterial({ map: makePaperTexture(gift), roughness: 0.9, metalness: 0.0 })
-  );
-  paper.position.set(0, 0, d / 2 + 0.02);
-  paper.userData.gift = gift; paper.visible = false;
-  group.add(paper);
-  group.userData.paper = paper;
+  parchment.position.set(0, Math.max(h * 1.35, 0.85) / 2 - h / 2, d / 2 - 0.05);
+  parchment.userData.gift = gift; parchment.visible = false;
+  group.add(parchment);
+  group.userData.parchment = parchment;
+  const coalLumps = new THREE.Group();
+  for (let i = 0; i < 7; i++) {
+    const lump = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.09 + hash01(gift.name + 'lump' + i, 71) * 0.09, 0),
+      new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.95, metalness: 0.05, flatShading: true })
+    );
+    const ang = hash01(gift.name + 'la' + i, 72) * Math.PI * 2;
+    const rad = 0.35 + hash01(gift.name + 'lr' + i, 73) * Math.max(w, d) * 0.55;
+    lump.position.set(Math.cos(ang) * rad, -h / 2 + 0.07, Math.sin(ang) * rad);
+    lump.rotation.set(hash01(gift.name + 'lx' + i, 74) * 3, hash01(gift.name + 'ly' + i, 75) * 3, 0);
+    lump.userData.gift = gift;
+    coalLumps.add(lump);
+  }
+  coalLumps.visible = false;
+  group.add(coalLumps);
+  group.userData.coalLumps = coalLumps;
 
   return group;
 }
 
+// Poof: a burst of smoke sprites that expand, rise and fade.
+const smokePuffs = [];
+function poofAt(present) {
+  const origin = new THREE.Vector3().setFromMatrixPosition(present.matrixWorld);
+  for (let i = 0; i < 16; i++) {
+    const mat = new THREE.SpriteMaterial({
+      map: smokeTexture, color: 0x9aa3ad, transparent: true, opacity: 0.7,
+      depthWrite: false, rotation: (hash01(present.userData.gift.name + 'poof' + i, 81) - 0.5) * 3,
+    });
+    const sprite = new THREE.Sprite(mat);
+    sprite.position.copy(origin);
+    const ang = hash01(present.userData.gift.name + 'pa' + i, 82) * Math.PI * 2;
+    smokePuffs.push({
+      sprite,
+      vel: new THREE.Vector3(Math.cos(ang) * (0.5 + hash01(present.userData.gift.name + 'pv' + i, 83) * 0.9),
+        0.7 + hash01(present.userData.gift.name + 'ph' + i, 84) * 0.8,
+        Math.sin(ang) * (0.5 + hash01(present.userData.gift.name + 'pv2' + i, 85) * 0.9)),
+      t: 0, life: 1.1 + hash01(present.userData.gift.name + 'pl' + i, 86) * 0.5,
+      startScale: 0.35 + hash01(present.userData.gift.name + 'ps' + i, 87) * 0.3,
+    });
+    scene.add(sprite);
+  }
+}
+function updateSmoke(dt) {
+  for (let i = smokePuffs.length - 1; i >= 0; i--) {
+    const puff = smokePuffs[i];
+    puff.t += dt;
+    if (puff.t >= puff.life) {
+      scene.remove(puff.sprite);
+      puff.sprite.material.dispose();
+      smokePuffs.splice(i, 1);
+      continue;
+    }
+    const e = puff.t / puff.life;
+    puff.sprite.position.addScaledVector(puff.vel, dt);
+    puff.vel.multiplyScalar(1 - dt * 1.2);
+    puff.sprite.scale.setScalar(puff.startScale + e * 1.5);
+    puff.sprite.material.opacity = 0.7 * (1 - e);
+  }
+}
+
 function setCoal(present, on) {
   const u = present.userData;
-  if (u.coal) u.coal.visible = on;
+  if (on && !u.wasCoal) poofAt(present);
+  u.wasCoal = on;
+  if (u.parchment) u.parchment.visible = on;
+  if (u.coalLumps) u.coalLumps.visible = on;
   if (u.box) u.box.visible = !on;
   if (u.labels) u.labels.forEach((l) => { l.visible = !on; });
   if (u.ribbons) u.ribbons.visible = !on;
-  if (u.paper) u.paper.visible = on;
 }
 
 /* ------------------------------ scene ------------------------------ */
@@ -1260,6 +1325,17 @@ function drawSnowflakeTexture() {
 }
 const FLAKE_ROT_MAX = (Math.PI * 2) / 3; // 120 deg — a flake never goes upside down
 const randFlakeRotation = () => (Math.random() * 2 - 1) * FLAKE_ROT_MAX;
+const smokeTexture = (() => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(255,255,255,0.85)');
+  g.addColorStop(0.55, 'rgba(255,255,255,0.4)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(canvas);
+})();
 const snowTexture = drawSnowflakeTexture();
 const FLAKE_COUNT = 60; // plain flakes only — most of the snowfall is logos (see loadLogoFlakes)
 const flakes = [];
@@ -1766,33 +1842,42 @@ function normalizeRule(r) {
   return { ...r, makers: Array.isArray(r.makers) ? r.makers : [r.makers] };
 }
 function checkGift(gift, hw) {
+  // Partial picks count: a gift is disqualified as soon as ANY picked
+  // characteristic (OS, GPU/chip, RAM) rules it out, even if the rest
+  // of the form is still empty.
+  if (!hw || (!hw.os && !hw.device && !hw.ram)) return { ok: true, reason: 'no hardware picked yet' };
   if (gift.mystery) return { ok: true, unknown: true, reason: 'new to us — no hardware rule yet' };
   const r = normalizeRule(HARDWARE_RULES[gift.name]);
   if (!r) return { ok: true, reason: 'no rule' };
-  const vram = hw.device.mem ?? hw.device.vram; // Apple: unified memory is the budget
-  const ram = hw.device.mem ?? hw.ram;
-  if (!r.os.includes(hw.os)) return { ok: false, reason: `needs ${r.os.join(' or ')}` };
-  if (!r.makers.includes(hw.device.maker)) return { ok: false, reason: `needs ${r.makers.join(' / ')} hardware` };
-  if (gift.name === 'Neutrino-2' && hw.device.maker === 'apple' && vram < 16)
+  const vram = hw.device ? (hw.device.mem ?? hw.device.vram) : undefined; // Apple: unified memory is the budget
+  const ram = hw.device?.mem ?? hw.ram;
+  if (hw.os && !r.os.includes(hw.os)) return { ok: false, reason: `needs ${r.os.join(' or ')}` };
+  if (hw.device && !r.makers.includes(hw.device.maker)) return { ok: false, reason: `needs ${r.makers.join(' / ')} hardware` };
+  if (gift.name === 'Neutrino-2' && hw.device?.maker === 'apple' && vram < 16)
     return { ok: false, reason: 'Apple-Silicon build needs 16 GB unified memory' };
-  if (gift.name === 'DeepSeek-V4.1-Flash' && hw.os === 'windows' && hw.device.gen !== 'blackwell')
+  if (gift.name === 'DeepSeek-V4.1-Flash' && hw.os === 'windows' && hw.device && hw.device.gen !== 'blackwell')
     return { ok: false, reason: 'DeepSeek via PolyStrata is Linux-only; Windows needs a Blackwell card (Basalt)' };
-  if (!r.gens.includes(hw.device.gen)) return { ok: false, reason: `generation ${hw.device.gen} not supported` };
-  if (gift.name === 'Qwen3.8-Flash-Next' && hw.device.maker === 'intel' && hw.os !== 'linux')
+  if (hw.device && !r.gens.includes(hw.device.gen)) return { ok: false, reason: `generation ${hw.device.gen} not supported` };
+  if (gift.name === 'Qwen3.8-Flash-Next' && hw.device?.maker === 'intel' && hw.os && hw.os !== 'linux')
     return { ok: false, reason: 'Intel Arc runs Qwen3.8 only as a Linux source build (PolyStrata)' };
   if (Array.isArray(r.tiers)) {
-    for (const tier of r.tiers) {
-      if (vram >= tier.minVRAM && ram >= tier.minRAM) {
-        let reason = tier.note || 'fits';
-        if (hw.os === 'macos') reason += ' Apple Silicon runs via a source build (PolyStrata Metal engine).';
-        return { ok: true, quant: tier.quant, best: !!tier.best, reason };
-      }
-    }
     const smallest = r.tiers[r.tiers.length - 1];
-    return { ok: false, reason: `needs at least ${smallest.minVRAM} GB VRAM + ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant}, lower quality)` };
+    if (hw.device && hw.ram) {
+      for (const tier of r.tiers) {
+        if (vram >= tier.minVRAM && ram >= tier.minRAM) {
+          let reason = tier.note || 'fits';
+          if (hw.os === 'macos') reason += ' Apple Silicon runs via a source build (PolyStrata Metal engine).';
+          return { ok: true, quant: tier.quant, best: !!tier.best, reason };
+        }
+      }
+      return { ok: false, reason: `needs at least ${smallest.minVRAM} GB VRAM + ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant}, lower quality)` };
+    }
+    if (hw.device && vram < smallest.minVRAM) return { ok: false, reason: `needs at least ${smallest.minVRAM} GB VRAM (smallest quant: ${smallest.quant})` };
+    if (hw.ram && ram < smallest.minRAM) return { ok: false, reason: `needs at least ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant})` };
+    return { ok: true, reason: 'fits what is picked so far' };
   }
-  if (vram < r.minVRAM) return { ok: false, reason: `needs ${r.minVRAM} GB+ VRAM/memory (you have ${vram})` };
-  if (ram < r.minRAM) return { ok: false, reason: `needs ${r.minRAM} GB+ RAM (you have ${ram})` };
+  if (hw.device && vram < r.minVRAM) return { ok: false, reason: `needs ${r.minVRAM} GB+ VRAM/memory (you have ${vram})` };
+  if (ram !== undefined && ram < r.minRAM) return { ok: false, reason: `needs ${r.minRAM} GB+ RAM (you have ${ram})` };
   return { ok: true, reason: r.note || 'fits' };
 }
 // Engines whose own model lists name this gift (or a generic GGUF/HF
@@ -1826,8 +1911,9 @@ function hardwareVerdict(gift) {
 function applyHardware() {
   const os = document.getElementById('osSel').value;
   const dev = DEVICES.find((d) => d.id === document.getElementById('gpuSel').value);
-  const ram = Number(document.getElementById('ramSel').value);
-  if (!os || !dev || !ram) {
+  const ram = Number(document.getElementById('ramSel').value) || undefined;
+  const partial = { os: os || undefined, device: dev || undefined, ram };
+  if (!partial.os && !partial.device && !partial.ram) {
     hardwareState = null;
     document.getElementById('hwSummary').textContent = 'Pick your hardware — matching gifts stay bright, the rest dim.';
     buildGiftList(); // back to leaderboard order
@@ -1836,15 +1922,17 @@ function applyHardware() {
     if (selected) selectGift(selected);
     return;
   }
-  hardwareState = { os, device: dev, ram };
+  hardwareState = partial; // partial picks disqualify as soon as one field rules a gift out
+  const complete = Boolean(partial.os && partial.device && partial.ram);
   let good = 0;
   presents.forEach((pr) => {
     const v = checkGift(pr.userData.gift, hardwareState);
     if (v.ok) good++;
     setCoal(pr, !v.ok && !v.unknown);
   });
-  document.getElementById('hwSummary').innerHTML =
-    `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${dev.mem ? dev.mem + ' GB unified' : ram + ' GB RAM'}.`;
+  document.getElementById('hwSummary').innerHTML = complete
+    ? `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${dev.mem ? dev.mem + ' GB unified' : ram + ' GB RAM'}.`
+    : `<b>${good} of ${presents.length} gifts</b> fit ${[partial.os, partial.device?.label, partial.ram ? partial.ram + ' GB RAM' : null].filter(Boolean).join(' · ')} so far — gifts that can't run on it are coal.`;
   buildGiftList(); // re-sort: compatible engines (Basalt first), then compatible models
   listItems.forEach((li, name) => {
     const v = checkGift(GIFTS.find((g) => g.name === name), hardwareState);
@@ -1915,6 +2003,7 @@ function animate() {
   updateSnow(dt, t);
 
   updateCamAnim(dt);
+  updateSmoke(dt);
   updateFlyAnims(dt);
   controls.update();
   if (selected) {
