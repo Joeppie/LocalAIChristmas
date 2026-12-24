@@ -1419,13 +1419,22 @@ function updateFlyAnims(dt) {
     }
   }
 }
+// A finished fly-out leaves no entry in flyAnims, so "is it out?" must be
+// checked against the home transform itself — not the animation map.
+// Otherwise earlier picks stay up in the air when a new gift is selected.
+function atHome(p) {
+  return p.position.distanceToSquared(p.userData.home.pos) < 1e-6
+    && (!p.userData.ribbons || p.userData.ribbons.scale.x > 0.999);
+}
+function sendAllHome(except) {
+  for (const p of presents) if (p !== except && !atHome(p)) startFly(p, 'home');
+}
+
 function deselectGift() {
   if (!selected) return;
-  const gift = selected;
   selected = null;
   detailEl.style.display = 'none';
-  const present = presents.find((p) => p.userData.gift === gift);
-  if (present) startFly(present, 'home');
+  sendAllHome(null);
   refreshHighlight();
 }
 
@@ -1433,9 +1442,9 @@ function selectGift(gift) {
   const isNew = selected !== gift;
   selected = gift;
   if (isNew) {
-    // The previously selected present flies home while this one flies out.
-    for (const [p, a] of [...flyAnims]) if (a.mode === 'out') startFly(p, 'home');
     const present = presents.find((p) => p.userData.gift === gift);
+    // Every previously flown-up present returns home, not just mid-flight ones.
+    sendAllHome(present);
     if (present) startFly(present, 'out');
   }
   const isModel = gift.kind === 'model';
