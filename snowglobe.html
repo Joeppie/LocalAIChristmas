@@ -95,7 +95,12 @@
     right: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px));
     min-height: 118px; max-height: 48vh; overflow-y: auto;
     display: none; /* hidden until a present is selected */
+    position: relative;
   }
+  .detail-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+    border-radius: 8px; border: 1px solid var(--panel-border); background: rgba(255,255,255,0.08);
+    color: var(--text); font-size: 14px; line-height: 1; cursor: pointer; }
+  .detail-close:hover { background: rgba(255, 209, 102, 0.18); }
   #detail .kicker {
     font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--accent); margin-bottom: 5px;
@@ -131,6 +136,7 @@
     opacity: 0.68; pointer-events: none; z-index: 1;
   }
   #rankChart h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  body.detail-open #rankChart { display: none; } /* the detail card takes the right side while open */
   .rank-row { display: grid; grid-template-columns: 118px 1fr 34px; gap: 8px; align-items: center; margin: 6px 0; font-size: 11px; }
   .rank-row .bar { height: 9px; border-radius: 5px; background: linear-gradient(90deg, #f59e0b, #ffd166); }
   .rank-foot { margin: 10px 0 0; font-size: 11px; color: var(--muted); }
@@ -183,7 +189,7 @@
     #compat.open { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-height: 55vh; z-index: 20; }
     #detail {
       left: 12px; right: 12px; bottom: 12px; width: auto;
-      max-height: 38vh; padding: 12px 14px;
+      max-height: 34vh; padding: 12px 14px;
     }
     #detail h3 { font-size: 20px; }
     #detail p { font-size: 14.5px; }
@@ -204,7 +210,7 @@
 <div id="leftCol">
 <header class="panel">
   <h1>🎁 Local AI <span class="accent">Christmas</span></h1>
-  <p>Christmas 2026 celebrates local open weight models that fit your hardware. Check out the models and engines that fit your hardware.</p>
+  <p>Christmas 2026 celebrates local open-weight models that fit your hardware. Browse the models and engines below.</p>
   <span class="count" id="giftCount">Loading presents…</span>
   <a class="leaderboard-link" href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">Local LLM Leaderboard ↗</a>
   <a class="leaderboard-link" href="https://joeppie.github.io/LocalAIChristmas/" target="_blank" rel="noopener">GitHub Pages ↗</a>
@@ -222,7 +228,7 @@
       <option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24 GB</option>
       <option value="32">32 GB</option><option value="48">48 GB</option><option value="64">64 GB</option>
       <option value="96">96 GB</option><option value="128">128 GB</option></select></label>
-    <p id="hwSummary">Pick your hardware — matching gifts stay bright, the rest dim.</p>
+    <p id="hwSummary">Pick your hardware — gifts that do not fit turn to coal.</p>
   </div>
 </section>
 
@@ -235,14 +241,14 @@
 <div id="detail" class="panel">
   <div class="kicker">Selected present</div>
   <h3>Click a present</h3>
-  <div class="meta">Hover highlights it. Click to open its Hugging Face / GitHub page.</div>
+  <div class="meta">Hovering highlights it. Click a present to see its details; the link in the card opens its Hugging Face or GitHub page.</div>
   <p>Pick any box in the pile, or pick a name from the list.</p>
 </div>
 
 <div id="rankChart" class="panel" aria-label="Intelligence rank">
   <h2>Intelligence rank</h2>
   <div id="rankBars"></div>
-  <p class="rank-foot"><a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">Local LLM Leaderboard ↗</a><br><span id="rankFoot">Hugging Face LMArena · overall · snapshot 2026-12-24</span></p>
+  <p class="rank-foot"><a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">Local LLM Leaderboard ↗</a><br><span id="rankFoot">Polling leaderboards…</span></p>
 </div>
 
 <div id="compat" class="panel" aria-label="Compatibility matrix">
@@ -267,17 +273,17 @@ const GIFTS = [
   { name: 'Qwen3.8-Flash-Next', family: 'Qwen / Alibaba', kind: 'model', color: '#2563eb', ribbon: '#7c3aed', motif: 'star', size: 'huge',
     who: 'Locals with 12 GB+ VRAM and 32 GB+ RAM — PolyStrata/Strata (RAM picks the quant) or Basalt on Blackwell',
     why: 'Flagship flash model — fast, agentic, and the current serving default. 512 experts: BF16 is 360 GB and FP8 186 GB, so local runs use GGUF quants (IQ1_S 65.6 GiB to Q8_0 178 GiB); smaller quants fit less RAM at lower measured quality.',
-    url: 'https://huggingface.co/Qwen/Qwen3.8-Flash-Next', note: '512-expert MoE, 262K context. Engines: PolyStrata/Strata (12 GB+, RAM picks the quant), Basalt (Blackwell, experts in RAM), llama.cpp GGUF only at server scale (~95 GB VRAM for 4-bit quants, or heavy RAM offload), and vLLM/SGLang for the 186 GB FP8 / 133 GB NVFP4 server builds.' },
+    url: 'https://huggingface.co/Qwen/Qwen3.8-Flash-Next', note: '512-expert MoE, 262K context. Engines: PolyStrata/Strata (12 GB+, RAM picks the quant), Basalt (Blackwell, experts in RAM), llama.cpp GGUF only at server scale (~95 GB VRAM for UD-IQ4_XS, ~111 GB file for UD-Q4_K_XL, or heavy RAM offload), and vLLM/SGLang for the 186 GB FP8 / 133 GB NVFP4 server builds.' },
   { name: 'Qwen3.8-27B', family: 'Qwen / Alibaba', kind: 'model', color: '#2563eb', ribbon: '#7c3aed', motif: 'diamond', size: 'small',
     who: 'Locals who want a compact dense Qwen3.8 with vision',
     why: 'Qwen3.8-27B is the compact dense, vision-language member of the Qwen3.8 family: 27B parameters, 262K native context, Apache-2.0. Dense NVFP4 runs on Basalt (16 GB); GGUF quants (e.g. the super-adapter Q8_0 on the leaderboard) run on llama.cpp.',
     url: 'https://huggingface.co/Qwen/Qwen3.8-27B', note: 'Dense 27B VLM (Qwen3.5 architecture), Apache-2.0. Basalt lists a dense NVFP4 pack (16 GB, up to 8 GPUs, no expert offload); GGUF quants via llama.cpp and unsloth.' },
   { name: 'DeepSeek-V4.1-Flash', family: 'DeepSeek', kind: 'model', color: '#4d6bfe', ribbon: '#a5b4fc', motif: 'snowflake', size: 'huge',
     who: 'Reasoning-heavy local users who want long chains of thought without a datacentre', why: 'Reasoning-first flash release, tuned for long chains of thought at low latency.',
-    url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Reasoning-first flash release, tuned for long chains of thought at low latency.' },
+    url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Basalt STQ packs target 128-192 GB RAM; PolyStrata runs on 32 GB VRAM with 72+ GB RAM. GGUF quants exist only as the 1214 revision.' },
   { name: 'Qwen4-35B-A3B', family: 'Qwen / Alibaba', kind: 'model', color: '#0891b2', ribbon: '#7c3aed', motif: 'tree', size: 'large',
     who: 'Anyone who wants a big model on a small active-parameter bill', why: '35B mixture-of-experts with only 3B active per token — big quality, small bill.',
-    url: 'https://huggingface.co/Qwen/Qwen4-35B-A3B', note: '35B mixture-of-experts with only 3B active per token — big quality, small bill.' },
+    url: 'https://huggingface.co/Qwen/Qwen4-35B-A3B', note: 'Basalt NVFP4/MXFP8 packs, up to 8 GPUs; STQ 2.000bpw tier targets 6-8 GB, single GPU only. PolyStrata: 8 GB VRAM, 16 GB RAM.' },
   { name: 'Hy4-flash', family: 'Tencent Hunyuan', kind: 'model', color: '#dc2626', ribbon: '#2563eb', motif: 'diamond', size: 'large',
     who: 'Locals who want a big MoE agentic model that runs fast locally — coding, research and multi-step work with text and images',
     why: 'Hy4-flash is Tencent\'s cost-effective Hy4: 220B total parameters (only ~12B active per token), 512 experts, native vision and a 1M-token context, with a built-in DFly2 speculative drafter. Post-training distills from Hy4 and RL halves output tokens, so it is built for agent-style multi-step work, not just chat.',
@@ -287,39 +293,39 @@ const GIFTS = [
     url: 'https://www.fermionresearch.com/research/neutrino-2/', linkLabel: 'Read the Fermion Research post',
     hfUrl: 'https://huggingface.co/FermionResearch/Neutrino-2', note: '26.4B reasoning model, 10.87x compressed to 4.80 GB, 98.8% of Inkling-2-Mini accuracy. Apple silicon (macOS 26+) or NVIDIA GPU.' },
   { name: 'Inkling 2 Mini', family: 'Thinking Machines Lab', kind: 'model', color: '#059669', ribbon: '#facc15', motif: 'whisker', size: 'small',
-    who: 'Locals who want a compact model with a distinctive voice', why: 'Compact mini with a distinctive voice — the whisker motif is its calling card.',
-    url: 'https://huggingface.co/thinkingmachines/Inkling-2-Mini', note: 'Compact mini with a distinctive voice — the whisker motif is its calling card.' },
+    who: 'Locals who want a compact model with a distinctive voice', why: "Thinking Machines' compact mini with a distinctive voice.",
+    url: 'https://huggingface.co/thinkingmachines/Inkling-2-Mini', note: 'PolyStrata: 8 GB VRAM, 13 GB RAM beside an 8 GB card; Basalt NVFP4-MX8 pack (19.6 GB), experts in RAM.' },
   { name: 'ERNIE-5.5-Flash', family: 'Baidu', kind: 'model', color: '#2932e1', ribbon: '#ffffff', motif: 'star', size: 'mid',
     who: 'Search-grounded everyday assistance', why: 'ERNIE flash tier for search-grounded answers and everyday assistance.',
-    url: 'https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview', note: 'ERNIE flash tier for search-grounded answers and everyday assistance.' },
+    url: 'https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview', linkLabel: 'Open the Preview release', note: 'Preview release only (no plain Flash GGUF). Basalt MXFP4 pack: 192 GB system RAM recommended for 16-32 GB GPUs.' },
   { name: 'Gemma 4', family: 'Google', kind: 'model', color: '#9333ea', ribbon: '#38bdf8', motif: 'snowflake', size: 'small',
     who: 'Open-weights, small-footprint instruction following', why: 'Open-weights Gemma generation — small footprint, broad instruction following.',
-    url: 'https://huggingface.co/google/gemma-4-26B-A4B-it', note: 'Open-weights Gemma generation — small footprint, broad instruction following.' },
+    url: 'https://huggingface.co/google/gemma-4-26B-A4B-it', note: 'Gift links the 26B-A4B instruction variant (11-17 GB). PolyStrata: 8 GB VRAM; Basalt: 16 GB for 26B-A4B, 32 GB for 31B, 16 GB for 12B.' },
   { name: 'Mistral 5 Nano', family: 'Mistral AI', kind: 'model', color: '#f59e0b', ribbon: '#dc2626', motif: 'tree', size: 'large',
-    who: 'Edge devices and instant, lightweight completions', why: 'Nano-class Mistral for edge devices and instant, lightweight completions.',
-    url: 'https://huggingface.co/jesdga/Mistral-5-Nano-Basalt', note: 'Nano-class Mistral for edge devices and instant, lightweight completions.' },
+    who: 'Server-class 95B MoE (NemoChonk) — Blackwell cards, experts in RAM', why: '95B MoE with only ~7B active per token (NemoChonk-Nano-95B-A7B); MXFP4 pack ~47 GB with experts in RAM.',
+    url: 'https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview', note: '95B MoE (NemoChonk), 7B active per token. Basalt MXFP4 pack, experts in RAM; Ollama q4_K_M tag is 53 GB.' },
   { name: 'Muse Glimmer 1.5', family: 'Meta', kind: 'model', color: '#0082fb', ribbon: '#a855f7', motif: 'diamond', size: 'small',
-    who: "Meta's 30B open model — single Blackwell card (Basalt) or Apple Silicon (llama.cpp GGUF)", why: 'The house glimmer build — the model family writing this very scene.',
+    who: "Meta's 30B open model — single Blackwell card (Basalt) or Apple Silicon (llama.cpp GGUF)",     why: "Meta's 30B open model: Basalt NVFP4/STQ on Blackwell or llama.cpp GGUF on Apple Silicon.",
     url: 'https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B', note: 'Meta\'s Muse Glimmer 1.5 30B, Apache-2.0, with DFlash 2 drafter.' },
   { name: 'GLM-5.3-Flash', family: 'Zhipu AI', kind: 'model', color: '#0d9488', ribbon: '#2563eb', motif: 'whisker', size: 'mid',
     who: 'Tool use, coding and chat speed in one flash model', why: 'GLM flash release balancing tool use, coding, and chat speed.',
-    url: 'https://huggingface.co/zai-org/GLM-5.3-Flash', note: 'GLM flash release balancing tool use, coding, and chat speed.' },
+    url: 'https://huggingface.co/zai-org/GLM-5.3-Flash', note: 'Basalt: 16 GiB cards shown, routed experts in RAM; PolyStrata: 32 GB VRAM + 60 GB RAM (installer estimate).' },
   { name: 'llama.cpp', family: 'ggml-org', kind: 'engine', color: '#334155', ribbon: '#ffffff', motif: 'diamond',
     who: 'Anyone serving GGUF locally on CPU or GPU', why: 'The portable C++ inference engine that made local GGUF serving practical.',
-    url: 'https://github.com/ggml-org/llama.cpp', note: 'The portable C++ inference engine that made local GGUF serving practical.',
+    url: 'https://github.com/ggml-org/llama.cpp', note: 'GGUF on CPU/GPU with layer offload; see the model row for per-parameter sizes.',
     models: [
-      { name: 'Any GGUF model (11 of 12 page models have GGUF quants — not Neutrino-2)', vram: 'quant file size + KV', note: 'Q4_K_M ≈ 0.5 GB per 1B params + 2-4 GB KV; IQ1/IQ2 ≈ 0.25-0.35 GB per 1B params. E.g. Qwen3.8-Flash-Next UD-Q4_K_XL ≈ 111 GB file, UD-IQ1_S ≈ 66 GB. DeepSeek GGUF exists only as the 1214 revision and ERNIE only as Preview — no plain Flash GGUF.' },
+      { name: 'Any GGUF model (11 of 12 page models have GGUF quants, but DeepSeek only as the 1214 revision and ERNIE only as Preview — not Neutrino-2)', vram: 'quant file size + KV', note: 'Q4_K_M ≈ 0.5 GB per 1B params + 2-4 GB KV; IQ1/IQ2 ≈ 0.25-0.35 GB per 1B params. E.g. Qwen3.8-Flash-Next UD-Q4_K_XL 111.33 GB file (Hugging Face API), UD-IQ1_S 65.6 GiB file.' },
     ],
     offload: 'Multi-GPU: --split-mode layer/tensor splits the model across GPUs; -ngl/--gpu-layers offloads layers to the CPU when VRAM runs out (dense layers and experts can stay in RAM). No peer expert-compute pool.' },
   { name: 'Basalt', family: 'Local engine', kind: 'engine', color: '#92400e', ribbon: '#ffd166', motif: 'star',
     who: 'NVIDIA Blackwell (sm_120/sm_121) owners running the biggest flash models', why: 'The live local engine on port 8080 — slots, KV cache, and expert routing.',
-    url: 'https://github.com/jesdga95/basalt', note: 'Blackwell-only engine (Linux/Windows x64, Arm64 on DGX Spark / RTX Spark). MoE packs keep experts in system RAM; VRAM is sized from what is free at start (dense + resident expert tier + KV), so the numbers below are floors, not fixed footprints.',
+    url: 'https://github.com/jesdga95/basalt', note: 'Blackwell-only engine (Linux/Windows x64, Arm64 on DGX Spark / RTX Spark). MoE packs keep experts in system RAM; VRAM is sized from what is free at start (dense + resident expert tier + KV). Figures below are pack sizes or example cards, not floors, where the guide states none.',
     models: [
-      { name: 'Qwen3.8-Flash-Next', vram: '12 GB+ (no floor stated)', note: 'Up to 8 GPUs; experts in RAM (IQ1_S file 65.6 GiB, experts 31.1 GiB; Q4_K_XL 106.7 GiB).' },
-      { name: 'DeepSeek-V4.1-Flash', vram: '128 GB+ RAM', note: 'Up to 5 GPUs; experts in RAM. No single-card VRAM floor stated; STQ packs target 128-192 GB RAM.' },
-      { name: 'Qwen3.8-27B', vram: '16 GB', note: 'Dense NVFP4, no expert offload; up to 8 GPUs.' },
-      { name: 'Qwen4-35B-A3B', vram: '8 GB (STQ) / 16 GB (official)', note: 'Up to 8 GPUs; experts in RAM (NVFP4 / MXFP8 packs). STQ 2.000bpw tier targets 6-8 GB, single GPU only.' },
-      { name: 'Qwen3.6-35B-A3B', vram: '32 GB (21.1 GiB pack)', note: 'Dense NVFP4, single GPU only; tested on RTX 5090.' },
+      { name: 'Qwen3.8-Flash-Next', vram: 'No floor stated', note: 'Up to 8 GPUs; experts in RAM (IQ1_S file 65.6 GiB, experts 31.1 GiB; Q4_K_XL 106.7 GiB). Guide states no VRAM or RAM floor.' },
+      { name: 'DeepSeek-V4.1-Flash', vram: 'No VRAM floor; 128 GB+ RAM', note: 'Up to 5 GPUs; experts in RAM. No single-card VRAM floor stated; STQ packs target 128-192 GB RAM.' },
+      { name: 'Qwen3.8-27B', vram: '16.0 GiB pack', note: 'Dense NVFP4 pack is 16.0 GiB on the card (guide shows a 32 GB card; no VRAM floor stated); up to 8 GPUs.' },
+      { name: 'Qwen4-35B-A3B', vram: '6-8 GB (STQ) / 16 GB (official)', note: 'Up to 8 GPUs; experts in RAM (NVFP4 / MXFP8 packs). STQ 2.000bpw tier targets 6-8 GB, single GPU only.' },
+      { name: 'Qwen3.6-35B-A3B', vram: '32 GB (21.1 GiB pack)', note: 'MoE NVFP4, single GPU only; tested on RTX 5090.' },
       { name: 'Hy4-flash', vram: '16 GB (examples)', note: 'Up to 4 GPUs; experts in RAM (NVFP4 pack). Guide states no single-card VRAM floor.' },
       { name: 'Inkling 2 Mini', vram: '16 GB (measured)', note: 'Up to 2 GPUs; experts in RAM (NVFP4-MX8 pack, 19.6 GB).' },
       { name: 'ERNIE-5.5-Flash', vram: '16 GB (2-card examples)', note: 'Up to 6 GPUs; experts in RAM (MXFP4 pack). No single-card VRAM floor stated.' },
@@ -343,8 +349,8 @@ const GIFTS = [
     offload: 'Ada (sm_89) main card accepts an Ada peer (untested) or a Blackwell peer (recommended); a Blackwell main card can also take an Ada card as the expert tier (-DPEER_ADA=ON). MoE experts live in system RAM and are computed on a peer GPU where available.' },
   { name: 'MegaCapybara', family: 'perkel666', kind: 'engine', color: '#b45309', ribbon: '#fbbf24', motif: 'star',
     who: 'RTX 5090 owners running many coding agents at once',
-    why: 'The fastest inference engine for Qwen3.8-27B and Qwen3.8 Flash-Next on the RTX 5090: 500+ tokens/s for one agent and up to 2,800 for a team of twelve, contexts up to 1M tokens, with a launcher that shows what every setting costs.',
-    url: 'https://github.com/perkel666/MegaCapybara', note: 'RTX 5090 only (MXFP4/MXFP6 kernels the card computes natively), Windows 11 x64 or Linux x86-64. 32 GB RAM minimum (64 GB for Flash-Next), 15-30 GB of disk per model.',
+    why: 'The fastest inference engine for Qwen3.8-27B and Qwen3.8 Flash-Next on the RTX 5090: 540 tokens/s for one agent in Tiny size (313 in XXL), up to 12 agents on one shared context pool, contexts up to 1M tokens.',
+    url: 'https://github.com/perkel666/MegaCapybara', note: 'RTX 5090 only (MXFP4/MXFP6 kernels the card computes natively), Windows 11 x64 or Linux x86-64. 32 GB RAM minimum (64 GB for Flash-Next); 15-30 GB of disk per model for Qwen3.8-27B, 65-80 GB for Qwen3.8 Flash-Next.',
     models: [
       { name: 'Qwen3.8-27B', vram: '32 GB', note: 'Tiny 540 / Small 495 / Medium 440 / Large 377 / XXL 313 tokens/s for one agent (greedy, thinking off, overclocked card); up to 12 agents on one shared context pool.' },
       { name: 'Qwen3.8 Flash-Next', vram: '32 GB', note: '64 GB RAM and 65-80 GB of disk; same shared-pool, continuous-batching serving.' },
@@ -371,7 +377,7 @@ const GIFTS = [
     ],
     offload: 'Single-GPU sm_89 backend: no multi-card expert offload in R7. Experts are VRAM-resident (with a ~768 MiB WDDM reserve floor); the Strata campaigns it grew from used CPU expert pools, but AdaStack R7 itself is one-card only.' },
   { name: 'PolyStrata', family: 'simplexai-labs', kind: 'engine', color: '#4d7c0f', ribbon: '#ffd166', motif: 'snowflake',
-    who: 'Windows and Linux locals who want several model packs in one install', why: 'One-click install: Qwen3.8-Flash-Next on Strata\'s engine, plus GLM 5.3 Flash, DeepSeek V4 Flash and more on a second engine.',
+    who: 'Windows and Linux locals who want several model packs in one install', why: 'One-click install: Qwen3.8-Flash-Next on Strata\'s engine, plus GLM 5.3 Flash, DeepSeek V4 Flash and more as additional packs in the same process.',
     url: 'https://github.com/simplexai-labs/PolyStrata', note: 'Multi-pack variant: several model packs sharing one engine process. VRAM floors are from PolyStrata docs/models/*.md; experts mostly stay in RAM, so RAM (not VRAM) decides the quant.',
     models: [
       { name: 'Qwen3.8-Flash-Next', vram: '12 GB+', note: 'Strata engine unchanged; RAM picks size (32 GB Coder … 128+ GB Q8_0).' },
@@ -392,7 +398,7 @@ const GIFTS = [
     offload: 'Two NVIDIA cards can share a model (multi-GPU); most weights stay in RAM beside a small card, and low-RAM mode maps experts from the SSD. Qwen3.8 runs on the Strata engine unchanged.' },
   { name: 'Ollama', family: 'Ollama', kind: 'engine', color: '#475569', ribbon: '#ffffff', motif: 'whisker',
     who: 'First-time local users who want pull, run, chat in one command', why: 'The friendly front door for local models.',
-    url: 'https://github.com/ollama/ollama', note: 'The friendly front door for local models — pull, run, chat in one command. Library availability audited 2026-12-24: DeepSeek and GLM are :cloud-only, Hy4 and ERNIE need manual GGUF import, Neutrino-2 is absent. VRAM below is the smallest Ollama tag size (weight floor, plus KV).',
+    url: 'https://github.com/ollama/ollama', note: 'Pull, run, chat in one command. Library availability audited 2026-12-24: GLM is :cloud-only; DeepSeek has only :cloud and 511 GB MLX local tags; Hy4 and ERNIE need manual GGUF import; Neutrino-2 is absent. VRAM below is the smallest Ollama tag size (weight floor, plus KV).',
     models: [
       { name: 'Qwen3.8-Flash-Next', vram: '105 GB tag', note: 'Smallest tag is 105 GB MLX NVFP4; smallest non-MLX tag is 120 GB q4_K_M.' },
       { name: 'Qwen3.8-27B', vram: '18 GB tag', note: 'qwen3.8:27b, q4_K_M / NVFP4.' },
@@ -401,7 +407,7 @@ const GIFTS = [
       { name: 'Hy4-flash', vram: 'manual import', note: 'Not in the official library (official hy4 is cloud-only); third-party imports exist (frob/hy4-flash, 139 GB) and HF GGUF quants can be imported with ollama create.' },
       { name: 'Inkling 2 Mini', vram: '19 GB tag', note: 'iq4_NL; Ollama readme states it runs on a Mac with 32 GB+ memory.' },
       { name: 'ERNIE-5.5-Flash', vram: 'manual import', note: 'Not in the library (only ERNIE 4.5 third-party models). HF GGUF quants (Preview, IQ1_M to Q3_K_M) can be imported with ollama create.' },
-      { name: 'Gemma 4', vram: '5 GB tag', note: 'Smallest tag is gemma4:e2b-it-qat (4.3 GB); larger 26B-A4B variants are 11-17 GB.' },
+      { name: 'Gemma 4', vram: '5 GB tag', note: '26B-A4B variants are 11-17 GB; the 5 GB tag is the separate gemma4:e2b-it-qat model.' },
       { name: 'Mistral 5 Nano', vram: '53 GB tag', note: 'mistral-5-nano, q4_K_M.' },
       { name: 'Muse Glimmer 1.5', vram: '24 GB GPU', note: 'Ollama readme: runs on a single 24 GB GPU or a 32 GB Mac with 4-bit weights.' },
       { name: 'GLM-5.3-Flash', vram: 'cloud only', note: 'Only :cloud in the library — no local tag. HF GGUF quants exist for manual import with ollama create.' },
@@ -409,14 +415,14 @@ const GIFTS = [
     offload: 'Layer offload to CPU when VRAM runs out; layers split across available GPUs by the client. No peer expert-compute pool like Basalt.' },
   { name: 'vLLM', family: 'vLLM project', kind: 'engine', color: '#0369a1', ribbon: '#ffffff', motif: 'star',
     who: 'High-throughput OpenAI-compatible serving', why: 'High-throughput serving with PagedAttention batching.',
-    url: 'https://github.com/vllm-project/vllm', note: 'High-throughput OpenAI-compatible serving with PagedAttention batching. Qwen publishes vLLM recipes for Qwen3.8-Flash-Next (FP8 / NVFP4 server builds).',
+    url: 'https://github.com/vllm-project/vllm', note: 'Qwen publishes vLLM recipes for Qwen3.8-Flash-Next (FP8 / NVFP4 server builds); Linux only (WSL on Windows). See the model row for per-model VRAM.',
     models: [
       { name: 'Any HF model vLLM supports (incl. the Qwen, DeepSeek, Hunyuan, Gemma, Mistral and GLM families; not Neutrino-2)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale, not a single consumer card. Several page models need nightly or dedicated builds: Hy4-flash (Docker image only), ERNIE-5.5-Flash (out-of-tree vLLM-ERNIE plugin), Qwen4, Inkling 2 Mini, Mistral 5 Nano and Muse Glimmer 1.5 (nightly).' },
     ],
     offload: 'Tensor parallel (and pipeline parallel) splits weights and KV across GPUs; --cpu-offload-gb moves expert/dense weights to CPU RAM. MoE experts are not given a peer-compute pool.' },
   { name: 'SGLang', family: 'SGLang project', kind: 'engine', color: '#854d0e', ribbon: '#ffffff', motif: 'snowflake',
     who: 'Structured and parallel generation at scale', why: 'RadixAttention serving engine, strong on structured and parallel generation.',
-    url: 'https://github.com/sgl-project/sglang', note: 'RadixAttention serving engine, strong on structured and parallel generation. Qwen publishes a SGLang cookbook for Qwen3.8-Flash-Next.',
+    url: 'https://github.com/sgl-project/sglang', note: 'Qwen publishes a SGLang cookbook for Qwen3.8-Flash-Next; Linux only. See the model row for per-model VRAM.',
     models: [
       { name: 'Any HF model SGLang supports (incl. the Qwen, DeepSeek, Hunyuan, Gemma, Mistral and GLM families; not Neutrino-2)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale. Several page models are day-0 only (source PR or dev image, not a released wheel): Hy4-flash, DeepSeek, Qwen4, Inkling 2 Mini, Mistral 5 Nano and Muse Glimmer 1.5.' },
     ],
@@ -1321,7 +1327,7 @@ function removePresent(gift) {
   const j = placed.findIndex((q) => q.giftName === gift.name);
   if (j >= 0) placed.splice(j, 1);
   if (selected === gift) {
-    selected = null; detailEl.style.display = 'none';
+    selected = null; document.body.classList.remove('detail-open'); detailEl.style.display = 'none';
     if (returnCam) {
       camState = 'return';
       startCamAnim(returnCam.pos.clone(), returnCam.target.clone(), 0.8, () => { camState = 'idle'; controls.autoRotate = true; });
@@ -1486,6 +1492,7 @@ function updateSnow(dt, t) {
 let hardwareState = null; // {os, device, ram} once the picker is complete
 const listEl = document.getElementById('giftList');
 const detailEl = document.getElementById('detail');
+const escHtml = (v) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const listItems = new Map();
 let selected = null;
@@ -1495,7 +1502,7 @@ const flyAnims = new Map(); // present -> {fromPos, fromRot, mode: 'out' | 'home
 function updateGiftCount() {
   const mystery = GIFTS.filter((g) => g.mystery).length;
   document.getElementById('giftCount').textContent =
-    `${GIFTS.length} presents · ${GIFTS.filter((g) => g.kind === 'model').length} models · ${GIFTS.filter((g) => g.kind === 'engine').length} engines` +
+    `${GIFTS.length} presents · ${GIFTS.filter((g) => g.kind === 'model' && !g.mystery).length} models · ${GIFTS.filter((g) => g.kind === 'engine').length} engines` +
     (mystery ? ` · ${mystery} mystery` : '');
 }
 function rankLabel(gift) {
@@ -1512,18 +1519,21 @@ function buildGiftList() {
   const scroll = listEl.scrollTop;
   listEl.innerHTML = '';
   listItems.clear();
-  const rankKey = (g) => (g.live?.rank ?? g.arena?.rank ?? (g.kind === 'model' ? 100000 : 200000));
+  // Models: OpenEvals rank first, LMArena as a separate tier, then unranked.
+  // Engines: always by ENGINE_PRIORITY.
+  const tierOf = (g) => g.kind === 'engine' ? 3 : g.live?.rank != null ? 0 : g.arena ? 1 : 2;
+  const keyOf = (g) => g.kind === 'engine' ? (ENGINE_PRIORITY[g.name] ?? 99) : (g.live?.rank ?? g.arena?.rank ?? 0);
   const compareGifts = (a, b) => {
-    if (!hardwareState) return rankKey(a) - rankKey(b) || a.name.localeCompare(b.name);
-    // Hardware picked: compatible engines first (by importance), then
-    // compatible models by rank, then everything else.
-    const group = (g) => checkGift(g, hardwareState).ok
-      ? (g.kind === 'engine' ? 0 : 1)
-      : (g.kind === 'engine' ? 3 : 2);
-    if (group(a) !== group(b)) return group(a) - group(b);
-    if (a.kind === 'engine' && b.kind === 'engine')
-      return (ENGINE_PRIORITY[a.name] ?? 99) - (ENGINE_PRIORITY[b.name] ?? 99) || a.name.localeCompare(b.name);
-    return rankKey(a) - rankKey(b) || a.name.localeCompare(b.name);
+    if (hardwareState) {
+      // Compatible engines first (by importance), then compatible models
+      // by rank, then incompatible models, then incompatible engines.
+      const group = (g) => checkGift(g, hardwareState).ok
+        ? (g.kind === 'engine' ? 0 : 1)
+        : (g.kind === 'engine' ? 3 : 2);
+      if (group(a) !== group(b)) return group(a) - group(b);
+    }
+    if (tierOf(a) !== tierOf(b)) return tierOf(a) - tierOf(b);
+    return keyOf(a) - keyOf(b) || a.name.localeCompare(b.name);
   };
   [...GIFTS].sort(compareGifts).forEach((gift) => {
     const li = document.createElement('li');
@@ -1545,7 +1555,12 @@ function buildGiftList() {
     const rankEl = document.createElement('span');
     rankEl.className = 'rank' + (rl.ranked ? '' : ' unranked'); rankEl.textContent = rl.text;
     li.append(label, rankEl, badge, verdict);
+    li.setAttribute('role', 'button'); li.tabIndex = 0;
+    li.setAttribute('aria-selected', String(selected === gift));
     li.addEventListener('click', () => (gift === selected ? deselectGift() : selectGift(gift)));
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gift === selected ? deselectGift() : selectGift(gift); }
+    });
     listEl.appendChild(li);
     listItems.set(gift.name, li);
   });
@@ -1563,7 +1578,7 @@ function rebuildRankChart() {
   for (const g of source) {
     const row = document.createElement('div'); row.className = 'rank-row';
     const pct = Math.round(45 + ((score(g) - min) / Math.max(1, max - min)) * 55);
-    row.innerHTML = `<span>${g.name}</span><span class="bar" style="width:${pct}%"></span><span>#${oe.length ? g.live.rank : g.arena.rank}</span>`;
+    row.innerHTML = `<span>${escHtml(g.name)}</span><span class="bar" style="width:${pct}%"></span><span>#${oe.length ? g.live.rank : g.arena.rank}</span>`;
     box.appendChild(row);
   }
 }
@@ -1612,7 +1627,7 @@ function rebuildRankChart() {
       })
       .catch(() => {
         compatLoaded = false;
-        compatBody.innerHTML = '<p class="meta">Could not load compatibility-matrix.json. Open the GitHub Pages build (https://joeppie.github.io/LocalAIChristmas/), where the JSON sits beside index.html — some browsers block fetch() from file://.</p>';
+        compatBody.innerHTML = '<p class="meta">Could not load compatibility-matrix.json. Open the GitHub Pages build (https://joeppie.github.io/LocalAIChristmas/), where the JSON sits beside this page — some browsers block fetch() from file://.</p>';
       });
   });
 }
@@ -1626,11 +1641,12 @@ function updateRankFoot() {
   document.getElementById('rankFoot').textContent = parts.join(' · ') || 'Polling leaderboards…';
 }
 function refreshLiveDisplay() {
+  const detailScroll = detailEl.scrollTop;
   buildGiftList();
   rebuildRankChart();
   updateRankFoot();
   if (hardwareState) applyHardware();
-  if (selected) selectGift(selected);
+  if (selected) { selectGift(selected); detailEl.scrollTop = detailScroll; }
 }
 
 function refreshHighlight() {
@@ -1638,7 +1654,10 @@ function refreshHighlight() {
     const active = p === selected || p === hovered;
     p.scale.setScalar(active ? 1.16 : 1);
   });
-  listItems.forEach((li, name) => li.classList.toggle('selected', !!selected && selected.name === name));
+  listItems.forEach((li, name) => {
+    li.classList.toggle('selected', !!selected && selected.name === name);
+    li.setAttribute('aria-selected', String(!!selected && selected.name === name));
+  });
 }
 
 /* Fly the selected present straight up above its spot, largest readable
@@ -1802,6 +1821,7 @@ function approachGift(present) {
 function deselectGift() {
   if (!selected) return;
   selected = null;
+  document.body.classList.remove('detail-open');
   detailEl.style.display = 'none';
   sendAllHome(null);
   if (returnCam) {
@@ -1827,17 +1847,19 @@ function selectGift(gift) {
     }
   }
   const isModel = gift.kind === 'model';
+  document.body.classList.add('detail-open');
   const linkHtml = `<p><a class="source-link" href="${gift.url}" target="_blank" rel="noopener">${gift.linkLabel || (isModel ? 'Open on Hugging Face' : 'Open on GitHub')} ↗</a>${gift.hfUrl ? ` <a class="source-link" href="${gift.hfUrl}" target="_blank" rel="noopener">Open on Hugging Face ↗</a>` : ''}</p>`;
   detailEl.style.display = 'block';
   detailEl.innerHTML = `
-    <div class="kicker">${isModel ? 'Model' : 'Engine'} · ${gift.family}</div>
-    <h3>${gift.name}</h3>
+    <button class="detail-close" type="button" aria-label="Close details" title="Close">✕</button>
+    <div class="kicker">${isModel ? 'Model' : 'Engine'} · ${escHtml(gift.family)}</div>
+    <h3>${escHtml(gift.name)}</h3>
     ${hardwareState ? `<div class="meta">${hardwareVerdict(gift)}</div>` : ''}
-    ${gift.live ? `<div class="meta"><b>Local LLM Leaderboard:</b> ${gift.live.rank ? `#${gift.live.rank} · ` : ''}index ${gift.live.index ?? '—'} (DeepSWE ${gift.live.deepswe ?? '—'} · Terminal-Bench 2.1 ${gift.live.tb21 ?? '—'}) — ${gift.live.model}${gift.live.updated ? ` · updated ${gift.live.updated}` : ''}</div>` : ''}${gift.arena ? `<div class="meta"><b>LMArena overall:</b> #${gift.arena.rank} · ${Math.round(gift.arena.rating)}${gift.arena.date ? ` · ${gift.arena.date}` : ''}</div>` : (gift.mmluPro ? `<div class="meta"><b>Intelligence rank:</b> not on the leaderboards — MMLU-Pro ${gift.mmluPro}% (Fermion Research)</div>` : '')}
-    <div class="meta"><b>For:</b> ${gift.who || gift.family}</div>
-    <p><b>Why:</b> ${gift.why || gift.note}</p>
-    <p>${gift.note}</p>
-    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<div class="engine-row clickable" data-gift="${engine.name}" title="Open ${engine.name}"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></div>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
+    ${gift.live ? `<div class="meta"><b>Local LLM Leaderboard:</b> ${gift.live.rank ? `#${gift.live.rank} · ` : ''}index ${gift.live.index ?? '—'} (DeepSWE ${gift.live.deepswe ?? '—'} · Terminal-Bench 2.1 ${gift.live.tb21 ?? '—'}) — ${escHtml(gift.live.model)}${gift.live.updated ? ` · updated ${gift.live.updated}` : ''}</div>` : ''}${gift.arena ? `<div class="meta"><b>LMArena overall:</b> #${gift.arena.rank} · ${Math.round(gift.arena.rating)}${gift.arena.date ? ` · ${gift.arena.date}` : ''}</div>` : (gift.mmluPro ? `<div class="meta"><b>Intelligence rank:</b> not on the leaderboards — MMLU-Pro ${gift.mmluPro}% (Fermion Research)</div>` : '')}
+    <div class="meta"><b>For:</b> ${escHtml(gift.who || gift.family)}</div>
+    <p><b>Why:</b> ${escHtml(gift.why || gift.note)}</p>
+    ${gift.note && gift.note !== gift.why ? `<p>${escHtml(gift.note)}</p>` : ''}
+    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<div class="engine-row clickable" data-gift="${engine.name}" title="Open ${engine.name}"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? (engine.name === 'vLLM' || engine.name === 'SGLang' ? 'Generic support — nightly/dedicated build needed for this model — ' : 'Generic support — ') : ''}${note || ''}</span></div>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
     ${isModel ? '' : linkHtml}
     ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs</div><div class="model-list">${gift.models.map((m) => `<div class="model-row" data-gift="${m.name}"><span class="model-name">${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`).join('')}</div>` : ''}
     ${gift.offload ? `<p class="offload"><b>Multi-card / offload:</b> ${gift.offload}</p>` : ''}
@@ -1845,7 +1867,6 @@ function selectGift(gift) {
     <div class="tags">
       <span class="tag">${gift.kind}</span>
       <span class="tag">${gift.family}</span>
-      <span class="tag">motif: ${gift.motif}</span>
     </div>`;
   // Referenced engines/models in the card are clickable: open that gift.
   detailEl.querySelectorAll('.engine-row, .model-row').forEach((row) => {
@@ -1854,7 +1875,12 @@ function selectGift(gift) {
     row.classList.add('clickable');
     row.title = 'Open ' + target.name;
     row.addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') selectGift(target); });
+    row.setAttribute('role', 'button'); row.tabIndex = 0;
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectGift(target); }
+    });
   });
+  detailEl.querySelector('.detail-close')?.addEventListener('click', deselectGift);
   refreshHighlight();
 }
 
@@ -1934,12 +1960,12 @@ const HARDWARE_RULES = {
       { minVRAM: 12, minRAM: 64, quant: 'IQ3_S / IQ3_XXS',
         note: 'IQ3_S matches the full model on the published tests (PolyStrata); IQ3_XXS is 88.7% same top-1 as BF16 (Basalt bench).' },
       { minVRAM: 12, minRAM: 48, quant: 'IQ2_XS / Q2_0',
-        note: 'Measurable drop: OpenEvals UD-Q2_K_XL index 64.55 vs UD-Q4_K_XL 68.45 (DeepSWE 57.5 vs 60.8).' },
+        note: '48 GB tier: IQ2_XS is the recommended default in Strata docs; measurable drop below Q4 quality.' },
       { minVRAM: 12, minRAM: 32, quant: 'Coder (code only) or Gyro-S',
         note: 'Coder keeps 256/512 experts — 91% of full SWE-bench Verified, weaker outside code. Gyro-S is smallest (27.6 GB combined) but lower quality. A 24 GB card + 32 GB RAM can also run Q2_0/IQ2_XS in low-RAM mode.' },
     ] },
   'Qwen3.8-27B': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'apple'], gens: ['blackwell', 'ada', 'apple'], minVRAM: 16, minRAM: 32, note: 'Dense 27B — Basalt NVFP4 (16 GB) or GGUF quants (Q8_0 ≈ 28 GB); Apple Silicon via llama.cpp GGUF (UD-Q4_K_M 16.56 GB, needs 18 GB+ unified).' },
-  'DeepSeek-V4.1-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell', 'ada', 'ampere', 'turing'], minVRAM: 32, minRAM: 72, note: 'PolyStrata: 32 GB VRAM only (11.5 GB taken before any expert), 72 GB+ RAM. Basalt STQ packs need 128-256 GB system RAM.' },
+  'DeepSeek-V4.1-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell', 'ada', 'ampere', 'turing'], minVRAM: 32, minRAM: 72, note: 'PolyStrata: 32 GB VRAM only (11.5 GB taken before any expert), 72 GB+ RAM. Basalt STQ packs target 128-192 GB system RAM.' },
   'Qwen4-35B-A3B': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2', 'apple'], minVRAM: 8, minRAM: 16 },
   'Hy4-flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell'], minVRAM: 16, minRAM: 96, note: 'Basalt only (Blackwell main; Ada only as a peer in a -DPEER_ADA=ON build). Guide states no single-card VRAM floor; examples use two 16 GB Blackwell cards. Official NVFP4 pack: 128 GB system RAM (96 GB tight).' },
   'Neutrino-2': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'apple'], minVRAM: 8, minRAM: 16, note: 'Fermion native build only (Apple Silicon, macOS 26+, or an NVIDIA GPU) — no GGUF/HF serving build exists, so no engine on this page runs it. 8 GB/16 GB are the smallest tested-class figures, not a stated floor.' },
@@ -1951,14 +1977,14 @@ const HARDWARE_RULES = {
   'GLM-5.3-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell'], minVRAM: 16, minRAM: 96, note: 'Basalt: 78 GiB of routed experts live in RAM (63.4 GiB in the shipped profile); 16 GiB cards shown. PolyStrata: 32 GB VRAM + 60 GB RAM (installer estimate).' },
   'llama.cpp': { os: ['windows', 'macos', 'linux'], makers: ['nvidia', 'amd', 'apple', 'intel', 'cpu'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel', 'cpu'], minVRAM: 0, minRAM: 8 },
   'Basalt': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell'], minVRAM: 12, minRAM: 32, note: 'Blackwell (sm_120/sm_121) only — a 3090 is not enough.' },
-  'Basalt-Ada': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['ada', 'blackwell'], minVRAM: 12, minRAM: 96, note: 'Ada (sm_89) or Blackwell main card — fork of Basalt. Its only models are Qwen3.8-Flash-Next UD-Q4/Q5/Q6 (96-128 GB RAM) and DeepSeek 1214 (192 GB). Source build only; a 3090 is not supported.' },
+  'Basalt-Ada': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['ada', 'blackwell'], minVRAM: 12, minRAM: 96, note: 'Ada (sm_89) or Blackwell main card — fork of Basalt. Its only models are Qwen3.8-Flash-Next UD-Q4/Q5/Q6 (96-128 GB RAM) and DeepSeek 1214 (128 GB+ RAM). Source build only; a 3090 is not supported.' },
   'Strata': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple', 'intel'], gens: ['blackwell', 'ada', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel'], minVRAM: 12, minRAM: 32 },
   'MegaCapybara': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell'], minVRAM: 32, minRAM: 32, note: 'RTX 5090 (32 GB) only — MXFP4/MXFP6 kernels; Flash-Next needs 64 GB RAM.' },
   'AdaStack': { os: ['windows'], makers: 'nvidia', gens: ['ada'], minVRAM: 16, minRAM: 16, note: 'sm_89 (Ada) only — standalone AdaStack backend, Windows 11 WDDM. No stated VRAM/RAM minimum; only validated on a 16 GiB RTX 4090 laptop. Not a Basalt fork.' },
-  'PolyStrata': { os: ['windows', 'linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2'], minVRAM: 8, minRAM: 16 },
+  'PolyStrata': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2', 'apple'], minVRAM: 8, minRAM: 16, note: 'macOS beta (Qwen4, Inkling only).' },
   'Ollama': { os: ['windows', 'macos', 'linux'], makers: ['nvidia', 'amd', 'apple', 'intel', 'cpu'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel', 'cpu'], minVRAM: 4, minRAM: 8 },
   'vLLM': { os: ['linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3'], minVRAM: 24, minRAM: 16, note: 'Server-scale: most page models need 100+ GB aggregate VRAM (see Compatibility matrix); 24 GB is the smallest recipe floor among page models.' },
-  'SGLang': { os: ['linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3'], minVRAM: 24, minRAM: 16, note: 'Server-scale: most page models need 100+ GB aggregate VRAM (see Compatibility matrix); 21-24 GB is the smallest single-GPU recipe among page models.' },
+  'SGLang': { os: ['linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3'], minVRAM: 24, minRAM: 16, note: '17 GB is the smallest single-GPU recipe (Muse Glimmer 1.5); larger page models need 100+ GB aggregate VRAM (see Compatibility matrix).' },
 };
 function normalizeRule(r) {
   return { ...r, makers: Array.isArray(r.makers) ? r.makers : [r.makers] };
@@ -2008,6 +2034,8 @@ function checkGift(gift, hw) {
     if (hw.ram && ram < smallest.minRAM) return { ok: false, reason: `needs at least ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant})` };
     return { ok: true, reason: 'fits what is picked so far' };
   }
+  if (gift.name === 'MegaCapybara' && hw.device && hw.device.id !== 'rtx5090')
+    return { ok: false, reason: 'RTX 5090 (32 GB) only — MXFP4/MXFP6 kernels' };
   if (hw.device && vram < r.minVRAM) return { ok: false, reason: `needs ${r.minVRAM} GB+ VRAM/memory (you have ${vram})` };
   if (ram !== undefined && ram < r.minRAM) return { ok: false, reason: `needs ${r.minRAM} GB+ RAM (you have ${ram})` };
   return { ok: true, reason: r.note || 'fits' };
@@ -2015,7 +2043,7 @@ function checkGift(gift, hw) {
 // Engines whose own model lists name this gift (or a generic GGUF/HF
 // catch-all). Names differ between engines: 'DeepSeek V4 Flash' is
 // DeepSeek-V4.1-Flash, 'GLM 5.3 Flash' is GLM-5.3-Flash, etc.
-const ENGINE_ALIASES = { 'DeepSeek V4 Flash': 'DeepSeek-V4.1-Flash', 'GLM 5.3 Flash': 'GLM-5.3-Flash', 'Gemma 4 26B-A4B': 'Gemma 4' };
+const ENGINE_ALIASES = { 'DeepSeek V4 Flash': 'DeepSeek-V4.1-Flash', 'GLM 5.3 Flash': 'GLM-5.3-Flash', 'Gemma 4 26B-A4B': 'Gemma 4', 'Qwen3.8 Flash-Next': 'Qwen3.8-Flash-Next' };
 function enginesThatRun(gift) {
   if (gift.kind !== 'model') return [];
   const out = [];
@@ -2024,7 +2052,7 @@ function enginesThatRun(gift) {
     // a 4080 (Ada) cannot run Basalt (Blackwell only), so it must not be listed.
     if (hardwareState && !checkGift(e, hardwareState).ok) continue;
     for (const m of e.models) {
-      const generic = m.name.startsWith('Any ') && gift.name !== 'Neutrino-2'; // no GGUF/HF serving build exists for it
+      const generic = m.name.startsWith('Any ') && gift.name !== 'Neutrino-2' && !gift.mystery; // no GGUF/HF serving build exists for it
       if (generic || (ENGINE_ALIASES[m.name] || m.name) === gift.name) {
         out.push({ engine: e, vram: m.vram, note: m.note, generic });
         break;
@@ -2093,7 +2121,7 @@ function applyHardware() {
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-let pointerDirty = false;
+let pointerDown = null;
 
 function pickPresent(event) {
   pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -2107,7 +2135,6 @@ function pickPresent(event) {
 }
 
 renderer.domElement.addEventListener('pointermove', (event) => {
-  pointerDirty = true;
   const hit = pickPresent(event);
   const next = hit ? hit.userData.gift : null;
   if (next !== hovered) {
@@ -2117,7 +2144,11 @@ renderer.domElement.addEventListener('pointermove', (event) => {
   }
 });
 
+renderer.domElement.addEventListener('pointerdown', (event) => { pointerDown = { x: event.clientX, y: event.clientY }; });
 renderer.domElement.addEventListener('click', (event) => {
+  // A drag that ends on a present is an orbit, not a selection.
+  if (pointerDown && Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 6) { pointerDown = null; return; }
+  pointerDown = null;
   const hit = pickPresent(event);
   if (!hit || hit.userData.gift === selected) deselectGift();
   else selectGift(hit.userData.gift);
@@ -2179,6 +2210,23 @@ function makeMysteryGift(baseModel, best) {
     live: { rank: best.rank ?? null, index: best.index ?? null, deepswe: best.deepswe, tb21: best.tb21, model: best.model, status: best.status },
   };
 }
+const mysteryRetries = new Map();
+function scheduleMysteryRetry(gift) {
+  const tries = (mysteryRetries.get(gift.name) || 0) + 1;
+  mysteryRetries.set(gift.name, tries);
+  if (tries > 10) { // still unplaced: a dead list entry is worse than none
+    const i = GIFTS.indexOf(gift);
+    if (i >= 0) GIFTS.splice(i, 1);
+    mysteryRetries.delete(gift.name);
+    buildGiftList();
+    return;
+  }
+  setTimeout(() => {
+    if (!GIFTS.includes(gift)) return;
+    if (placePresent(gift)) { mysteryRetries.delete(gift.name); buildGiftList(); }
+    else scheduleMysteryRetry(gift);
+  }, 2000);
+}
 function syncMysteries(byBase, knownGifts) {
   for (const [baseModel, best] of byBase) {
     if (knownGifts.has(baseModel)) continue;
@@ -2187,7 +2235,7 @@ function syncMysteries(byBase, knownGifts) {
     if (!gift) {
       gift = makeMysteryGift(baseModel, best);
       GIFTS.push(gift);
-      placePresent(gift);
+      if (!placePresent(gift)) scheduleMysteryRetry(gift);
     } else {
       gift.live = { rank: best.rank ?? null, index: best.index ?? null, deepswe: best.deepswe, tb21: best.tb21, model: best.model, status: best.status };
     }
@@ -2219,8 +2267,13 @@ async function pollOpenEvals() {
     const gift = findGiftForBaseModel(baseModel, OPENEVALS_ALIAS);
     if (gift) {
       known.add(baseModel);
+      gift._oeBase = baseModel;
       gift.live = { rank: best.rank ?? null, index: best.index ?? null, deepswe: best.deepswe, tb21: best.tb21, model: best.model, status: best.status, updated: liveState.openevals.updated };
     }
+  }
+  // Clear stale ranks: a known gift that dropped off keeps no old rank.
+  for (const g of GIFTS) {
+    if (g.kind === 'model' && !g.mystery && g.live && g._oeBase && !byBase.has(g._oeBase)) delete g.live;
   }
   syncMysteries(byBase, known);
 }
@@ -2232,12 +2285,16 @@ async function pollArena() {
   const file = { byteLength: buf.byteLength, slice: (s, e) => Promise.resolve(buf.slice(s, e ?? buf.byteLength)) };
   const rows = await parquetReadObjects({ file, columns: ['model_name', 'rating', 'rank', 'category', 'leaderboard_publish_date'] });
   let date = null;
+  const matched = new Set();
   for (const gift of GIFTS) {
     if (gift.kind !== 'model') continue;
     const target = ARENA_ALIAS[gift.name] || gift.name;
     const hits = rows.filter((r) => r.model_name === target && r.category === 'overall' && r.rank != null)
       .sort((a, b) => a.rank - b.rank);
-    if (hits.length) { gift.arena = { rank: hits[0].rank, rating: hits[0].rating, date: hits[0].leaderboard_publish_date }; date = date || hits[0].leaderboard_publish_date; }
+    if (hits.length) { matched.add(gift.name); gift.arena = { rank: hits[0].rank, rating: hits[0].rating, date: hits[0].leaderboard_publish_date }; date = date || hits[0].leaderboard_publish_date; }
+  }
+  for (const g of GIFTS) {
+    if (g.kind === 'model' && g.arena && !matched.has(g.name)) delete g.arena;
   }
   liveState.arena = { at: new Date(), date };
 }
@@ -2245,7 +2302,7 @@ async function pollAll() {
   const results = await Promise.allSettled([pollOpenEvals(), pollArena()]);
   liveState.errors = results.filter((r) => r.status === 'rejected').map((r) => r.reason?.message || 'poll failed');
   liveState.at = new Date();
-  liveState.polledOnce = true;
+  liveState.polledOnce = results.some((r) => r.status === 'fulfilled');
   refreshLiveDisplay();
 }
 buildGiftList();
