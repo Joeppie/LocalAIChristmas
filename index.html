@@ -794,30 +794,31 @@ function makePresent(gift) {
   // Coal variant: shown when the picked hardware cannot run this gift.
   // No black package: a slightly curled parchment carrying the name,
   // standing where the gift was, with lumps of coal scattered at its feet.
-  const parchmentGeo = new THREE.PlaneGeometry(w * 0.98, Math.max(h * 1.35, 0.85), 8, 1);
+  const parchmentH = Math.max(h * 1.6, 1.15);
+  const parchmentGeo = new THREE.PlaneGeometry(w * 1.05, parchmentH, 8, 1);
   {
     const pos = parchmentGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const fx = pos.getX(i) / (w * 0.49); // -1..1 across the sheet
-      pos.setZ(i, 0.14 * fx * fx); // edges curl toward the viewer
+      const fx = pos.getX(i) / (w * 0.525); // -1..1 across the sheet
+      pos.setZ(i, 0.16 * fx * fx); // edges curl toward the viewer
     }
     parchmentGeo.computeVertexNormals();
   }
   const parchment = new THREE.Mesh(parchmentGeo, new THREE.MeshStandardMaterial({
     map: makePaperTexture(gift), roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide,
   }));
-  parchment.position.set(0, Math.max(h * 1.35, 0.85) / 2 - h / 2, d / 2 - 0.05);
+  parchment.position.set(0, parchmentH / 2 - h / 2, d / 2 - 0.05);
   parchment.userData.gift = gift; parchment.visible = false;
   group.add(parchment);
   group.userData.parchment = parchment;
   const coalLumps = new THREE.Group();
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     const lump = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.09 + hash01(gift.name + 'lump' + i, 71) * 0.09, 0),
+      new THREE.IcosahedronGeometry(0.13 + hash01(gift.name + 'lump' + i, 71) * 0.13, 0),
       new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.95, metalness: 0.05, flatShading: true })
     );
     const ang = hash01(gift.name + 'la' + i, 72) * Math.PI * 2;
-    const rad = 0.35 + hash01(gift.name + 'lr' + i, 73) * Math.max(w, d) * 0.55;
+    const rad = 0.4 + hash01(gift.name + 'lr' + i, 73) * Math.max(w, d) * 0.7;
     lump.position.set(Math.cos(ang) * rad, -h / 2 + 0.07, Math.sin(ang) * rad);
     lump.rotation.set(hash01(gift.name + 'lx' + i, 74) * 3, hash01(gift.name + 'ly' + i, 75) * 3, 0);
     lump.userData.gift = gift;
