@@ -176,6 +176,7 @@
   <p>A Christmas tree in the open snow. Presents are piled organically under the tree. Click one for who it is for, why, and its Hugging Face (model) or GitHub (engine) page.</p>
   <span class="count" id="giftCount">Loading presents…</span>
   <a class="leaderboard-link" href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard" target="_blank" rel="noopener">Local LLM Leaderboard ↗</a>
+  <a class="leaderboard-link" href="https://joeppie.github.io/LocalAIChristmas/" target="_blank" rel="noopener">GitHub Pages ↗</a>
 </header>
 
 <section class="panel" id="pickerPanel">
@@ -1377,11 +1378,13 @@ function startFly(present, mode) {
   });
 }
 function flyDestOut(present) {
-  // Straight up above its home spot, with the largest readable face aimed
-  // dead at the camera: the front face for models, the topside (top label)
-  // for flat engine packs.
+  // Up and toward the camera (2.2 units horizontally), with the largest
+  // readable face aimed dead at the camera: the front face for models,
+  // the topside (top label) for flat engine packs.
   const home = present.userData.home.pos;
-  const dest = new THREE.Vector3(home.x, Math.max(home.y + 3.4, 3.8), home.z);
+  const dx = camera.position.x - home.x, dz = camera.position.z - home.z;
+  const len = Math.hypot(dx, dz) || 1;
+  const dest = new THREE.Vector3(home.x + (dx / len) * 2.2, Math.max(home.y + 3.4, 3.8), home.z + (dz / len) * 2.2);
   const yaw = Math.atan2(camera.position.x - dest.x, camera.position.z - dest.z);
   const elev = Math.atan2(camera.position.y - dest.y, Math.hypot(camera.position.x - dest.x, camera.position.z - dest.z));
   const pitch = present.userData.gift.kind === 'engine' ? Math.PI / 2 - elev : -elev;
