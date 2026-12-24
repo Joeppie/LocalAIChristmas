@@ -1758,7 +1758,7 @@ function selectGift(gift) {
     <div class="meta"><b>For:</b> ${gift.who || gift.family}</div>
     <p><b>Why:</b> ${gift.why || gift.note}</p>
     <p>${gift.note}</p>
-    ${isModel ? `<div class="kicker" style="margin-top:10px">Engines that run this</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<label class="engine-row"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></label>`).join('') || '<p class="meta">No engine on this page lists it yet.</p>'}</div>` : ''}
+    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<label class="engine-row"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></label>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
     ${isModel ? '' : linkHtml}
     ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs</div><div class="model-list">${gift.models.map((m) => `<div class="model-row"><span class="model-name">${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`).join('')}</div>` : ''}
     ${gift.offload ? `<p class="offload"><b>Multi-card / offload:</b> ${gift.offload}</p>` : ''}
@@ -1923,6 +1923,9 @@ function enginesThatRun(gift) {
   if (gift.kind !== 'model') return [];
   const out = [];
   for (const e of GIFTS.filter((g) => g.kind === 'engine' && g.models)) {
+    // With hardware picked, only engines that actually fit it are options:
+    // a 4080 (Ada) cannot run Basalt (Blackwell only), so it must not be listed.
+    if (hardwareState && !checkGift(e, hardwareState).ok) continue;
     for (const m of e.models) {
       const generic = m.name.startsWith('Any ');
       if (generic || (ENGINE_ALIASES[m.name] || m.name) === gift.name) {
