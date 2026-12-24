@@ -1117,7 +1117,13 @@ function removePresent(gift) {
   }
   const j = placed.findIndex((q) => q.giftName === gift.name);
   if (j >= 0) placed.splice(j, 1);
-  if (selected === gift) { selected = null; detailEl.style.display = 'none'; }
+  if (selected === gift) {
+    selected = null; detailEl.style.display = 'none';
+    if (returnCam) {
+      camState = 'return';
+      startCamAnim(returnCam.pos.clone(), returnCam.target.clone(), 0.8, () => { camState = 'idle'; controls.autoRotate = true; });
+    }
+  }
   if (hovered === gift) hovered = null;
 }
 const SIZE_RANK = { huge: 4, large: 3, mid: 2, small: 1, tiny: 0 };
@@ -1370,6 +1376,7 @@ function lerpAngle(a, b, t) {
   return a + d * t;
 }
 function startFly(present, mode) {
+  present.userData.attached = false;
   flyAnims.set(present, {
     fromPos: present.position.clone(),
     fromRot: present.rotation.clone(),
@@ -1378,18 +1385,27 @@ function startFly(present, mode) {
     mode, t: 0, dur: mode === 'out' ? FLY_OUT : FLY_HOME,
   });
 }
+// Stuck to the camera: 4.2 units along the view direction, largest
+// readable face aimed dead at the camera (front for models, topside for
+// flat engine packs). Recomputed every frame, so the gift rides the orbit.
 function flyDestOut(present) {
-  // Up and toward the camera (3.2 units horizontally), with the largest
-  // readable face aimed dead at the camera: the front face for models,
-  // the topside (top label) for flat engine packs.
-  const home = present.userData.home.pos;
-  const dx = camera.position.x - home.x, dz = camera.position.z - home.z;
-  const len = Math.hypot(dx, dz) || 1;
-  const dest = new THREE.Vector3(home.x + (dx / len) * 3.2, Math.max(home.y + 3.4, 3.8), home.z + (dz / len) * 3.2);
+  const view = new THREE.Vector3().subVectors(controls.target, camera.position).normalize();
+  const dest = camera.position.clone().addScaledVector(view, 4.2);
   const yaw = Math.atan2(camera.position.x - dest.x, camera.position.z - dest.z);
   const elev = Math.atan2(camera.position.y - dest.y, Math.hypot(camera.position.x - dest.x, camera.position.z - dest.z));
   const pitch = present.userData.gift.kind === 'engine' ? Math.PI / 2 - elev : -elev;
   return { pos: dest, yaw, pitch };
+}
+function updateAttached(present, t) {
+  const d = flyDestOut(present);
+  present.position.copy(d.pos);
+  present.position.y += Math.sin(t * 1.6) * 0.07; // gentle float
+  present.rotation.order = 'YXZ';
+  present.rotation.y = d.yaw;
+  present.rotation.x = d.pitch;
+  present.rotation.z = 0;
+  present.scale.setScalar(1.8);
+  if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(0);
 }
 function updateFlyAnims(dt) {
   for (const [present, a] of flyAnims) {
@@ -1416,7 +1432,10 @@ function updateFlyAnims(dt) {
       present.scale.setScalar(a.fromScale + (1 - a.fromScale) * e);
     }
     if (a.t >= a.dur) {
-      if (a.mode === 'home') {
+      if (a.mode === 'out') {
+        present.userData.attached = true; // from here updateAttached() owns it
+        controls.autoRotate = true;
+      } else {
         present.position.copy(present.userData.home.pos);
         present.rotation.copy(present.userData.home.rot);
         if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(1);
@@ -1438,11 +1457,47 @@ function sendAllHome(except) {
   for (const p of presents) if (p !== except && !atHome(p)) startFly(p, 'home');
 }
 
+// Camera phases: 'idle' (free orbit) -> 'approach' (dolly in from the
+// orbit to the gift, so the gift never has to fly through the tree) ->
+// gift flies out and sticks to the camera -> 'return' on put-down.
+let camState = 'idle';
+let camAnim = null;
+let returnCam = null; // camera pose to restore when the selection is put down
+function startCamAnim(toPos, toTarget, dur, onDone) {
+  camAnim = { fromPos: camera.position.clone(), fromTarget: controls.target.clone(), toPos, toTarget, t: 0, dur, onDone };
+  controls.autoRotate = false;
+  controls.enabled = false;
+}
+function updateCamAnim(dt) {
+  if (!camAnim) return;
+  camAnim.t += dt;
+  const e = easeInOutCubic(Math.min(1, camAnim.t / camAnim.dur));
+  camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, e);
+  controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, e);
+  if (camAnim.t >= camAnim.dur) {
+    camera.position.copy(camAnim.toPos);
+    controls.target.copy(camAnim.toTarget);
+    const done = camAnim.onDone; camAnim = null;
+    controls.enabled = true;
+    if (done) done();
+  }
+}
+function approachGift(present) {
+  const home = present.userData.home.pos;
+  const target = new THREE.Vector3(home.x, home.y + 1.4, home.z);
+  const dir = new THREE.Vector3().subVectors(camera.position, target).normalize();
+  startCamAnim(target.clone().addScaledVector(dir, 6.5), target, 0.8, () => { camState = 'selected'; startFly(present, 'out'); });
+}
+
 function deselectGift() {
   if (!selected) return;
   selected = null;
   detailEl.style.display = 'none';
   sendAllHome(null);
+  if (returnCam) {
+    camState = 'return';
+    startCamAnim(returnCam.pos.clone(), returnCam.target.clone(), 0.8, () => { camState = 'idle'; controls.autoRotate = true; });
+  }
   refreshHighlight();
 }
 
@@ -1453,7 +1508,13 @@ function selectGift(gift) {
     const present = presents.find((p) => p.userData.gift === gift);
     // Every previously flown-up present returns home, not just mid-flight ones.
     sendAllHome(present);
-    if (present) startFly(present, 'out');
+    if (present && present.userData.home) {
+      if (camState === 'idle') {
+        returnCam = { pos: camera.position.clone(), target: controls.target.clone() };
+        camState = 'approach';
+      }
+      approachGift(present);
+    }
   }
   const isModel = gift.kind === 'model';
   detailEl.style.display = 'block';
@@ -1710,8 +1771,13 @@ function animate() {
 
   updateSnow(dt, t);
 
+  updateCamAnim(dt);
   updateFlyAnims(dt);
   controls.update();
+  if (selected) {
+    const attached = presents.find((p) => p.userData.gift === selected && p.userData.attached);
+    if (attached) updateAttached(attached, t);
+  }
   renderer.render(scene, camera);
 }
 animate();
