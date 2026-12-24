@@ -308,7 +308,17 @@ const GIFTS = [
     who: 'Anyone serving GGUF locally on CPU or GPU', why: 'The portable C++ inference engine that made local GGUF serving practical.',
     url: 'https://github.com/ggml-org/llama.cpp', note: 'GGUF on CPU/GPU with layer offload; see the model row for per-parameter sizes.',
     models: [
-      { name: 'Any GGUF model (11 of 12 page models have GGUF quants — not Neutrino-2)', vram: 'quant file size + KV', note: 'Q4_K_M ≈ 0.5 GB per 1B params + 2-4 GB KV; IQ1/IQ2 ≈ 0.25-0.35 GB per 1B params. E.g. Qwen3.8-Flash-Next UD-Q4_K_XL ≈ 111 GB file, UD-IQ1_S ≈ 66 GB. DeepSeek GGUF exists only as the 1214 revision and ERNIE only as Preview — no plain Flash GGUF.' },
+      { name: 'Qwen3.8-Flash-Next', vram: '95 GB (UD-IQ4_XS)', note: 'Smallest 4-bit-class GGUF is UD-IQ4_XS (93.67 GB); UD-Q4_K_XL is 111.33 GB. No Q4_K_M in the unsloth repo.', minVram: 95, minRam: 94 },
+      { name: 'Qwen3.8-27B', vram: '18 GB (UD-Q4_K_M)', note: 'UD-Q4_K_M 16.56 GB (unsloth).', minVram: 18, minRam: 17 },
+      { name: 'DeepSeek-V4.1-Flash', vram: '112 GB (1214 IQ4_NL)', note: 'GGUF exists only as the 1214 revision; smallest 4-bit-class file is Engram-IQ4_NL (110.60 GB).', minVram: 112, minRam: 111 },
+      { name: 'Qwen4-35B-A3B', vram: '37 GB (UD-Q4_K_M)', note: 'UD-Q4_K_M 35.18 GB (unsloth).', minVram: 37, minRam: 36 },
+      { name: 'Hy4-flash', vram: '170 GB (Q4_K_M)', note: 'Hy4-flash-Q4_K_M 168.35 GB (AngelSlim); no unsloth GGUF.', minVram: 170, minRam: 169 },
+      { name: 'Inkling 2 Mini', vram: '18 GB (UD-Q4_K_M)', note: 'UD-Q4_K_M 16.61 GB (unsloth).', minVram: 18, minRam: 17 },
+      { name: 'ERNIE-5.5-Flash', vram: '137 GB (Preview only)', note: 'GGUF exists only for ERNIE-5.5-Flash-Preview variants (smallest 4-bit-class 135.06 GB); no plain Flash GGUF.', minVram: 137, minRam: 136 },
+      { name: 'Gemma 4', vram: '5 GB (E2B)', note: 'Smallest variant is gemma-4-E2B-it Q4_K_M (3.11 GB); the 26B-A4B gift variant is 11-17 GB at Q4_K_M.', minVram: 5, minRam: 4 },
+      { name: 'Mistral 5 Nano', vram: '55 GB (MXFP4_MOE)', note: 'NemoChonk-Nano-95B-A7B-Preview, MXFP4_MOE 53.38 GB.', minVram: 55, minRam: 54 },
+      { name: 'Muse Glimmer 1.5', vram: '17 GB (UD-IQ4_XS)', note: 'UD-IQ4_XS 15.68 GB (unsloth).', minVram: 17, minRam: 16 },
+      { name: 'GLM-5.3-Flash', vram: '201 GB (UD-Q4_K_XL)', note: 'UD-Q4_K_XL 199.71 GB (unsloth); no Q4_K_M.', minVram: 201, minRam: 200 },
     ],
     offload: 'Multi-GPU: --split-mode layer/tensor splits the model across GPUs; -ngl/--gpu-layers offloads layers to the CPU when VRAM runs out (dense layers and experts can stay in RAM). No peer expert-compute pool.' },
   { name: 'Basalt', family: 'Local engine', kind: 'engine', color: '#92400e', ribbon: '#ffd166', motif: 'star',
@@ -316,18 +326,19 @@ const GIFTS = [
     url: 'https://github.com/jesdga95/basalt', note: 'Blackwell-only engine (Linux/Windows x64, Arm64 on DGX Spark / RTX Spark). MoE packs keep experts in system RAM; VRAM is sized from what is free at start (dense + resident expert tier + KV). Figures below are pack sizes or example cards, not floors, where the guide states none.',
     models: [
       { name: 'Qwen3.8-Flash-Next', vram: 'No floor stated', note: 'Up to 8 GPUs; experts in RAM (IQ1_S file 65.6 GiB, experts 31.1 GiB; Q4_K_XL 106.7 GiB). Guide states no VRAM or RAM floor.' },
-      { name: 'DeepSeek-V4.1-Flash', vram: '128 GB+ RAM', note: 'Up to 5 GPUs; experts in RAM. No single-card VRAM floor stated; STQ packs target 128-192 GB RAM.' },
+      { name: 'DeepSeek-V4.1-Flash', vram: '128 GB+ RAM', note: 'Up to 5 GPUs; experts in RAM. No single-card VRAM floor stated; STQ packs target 128-192 GB RAM.', minRam: 128 },
       { name: 'Qwen3.8-27B', vram: '16.0 GiB pack', note: 'Dense NVFP4 pack is 16.0 GiB on the card (guide shows a 32 GB card; no VRAM floor stated); up to 8 GPUs.' },
-      { name: 'Qwen4-35B-A3B', vram: '6-8 GB (STQ) / 16 GB (official)', note: 'Up to 8 GPUs; experts in RAM (NVFP4 / MXFP8 packs). STQ 2.000bpw tier targets 6-8 GB, single GPU only.' },
+      { name: 'Qwen4-35B-A3B', vram: '6-8 GB (STQ) / 16 GB (official)', note: 'Up to 8 GPUs; experts in RAM (NVFP4 / MXFP8 packs). STQ 2.000bpw tier targets 6-8 GB, single GPU only.', minVram: 6 },
       { name: 'Qwen3.6-35B-A3B', vram: '32 GB (21.1 GiB pack)', note: 'MoE NVFP4, single GPU only; tested on RTX 5090.' },
-      { name: 'Hy4-flash', vram: '16 GB (examples)', note: 'Up to 4 GPUs; experts in RAM (NVFP4 pack). Guide states no single-card VRAM floor.' },
+      { name: 'Hy4-flash', vram: '16 GB (examples)', note: 'Up to 4 GPUs; experts in RAM (NVFP4 pack). Guide states no single-card VRAM floor.', minRam: 64 },
       { name: 'Inkling 2 Mini', vram: '16 GB (measured)', note: 'Up to 2 GPUs; experts in RAM (NVFP4-MX8 pack, 19.6 GB).' },
-      { name: 'ERNIE-5.5-Flash', vram: '16 GB (2-card examples)', note: 'Up to 6 GPUs; experts in RAM (MXFP4 pack). No single-card VRAM floor stated.' },
-      { name: 'Gemma 4 26B-A4B', vram: '16 GB', note: 'Single GPU; experts in RAM (NVFP4-F8 pack). 16 GB card shown (71-83 of 128 experts on card).' },
-      { name: 'Gemma 4 31B / 12B', vram: '32 GB / 16 GB', note: 'Dense NVFP4/F8 packs, single GPU.' },
+      { name: 'ERNIE-5.5-Flash', vram: '16 GB (2-card examples)', note: 'Up to 6 GPUs; experts in RAM (MXFP4 pack). No single-card VRAM floor stated.', minRam: 192 },
+      { name: 'Gemma 4 26B-A4B', vram: '16 GB', note: 'Single GPU; experts in RAM (NVFP4-F8 pack). 16 GB card shown (71-83 of 128 experts on card).', minVram: 16 },
+      { name: 'Gemma 4 31B', vram: '32 GB', note: 'Dense NVFP4/F8 pack, single GPU; weights do not fit a 16 GB card.', minVram: 32 },
+      { name: 'Gemma 4 12B', vram: '16 GB', note: 'Dense NVFP4/F8 pack, single GPU; 16 GB card shown.', minVram: 16 },
       { name: 'GLM-5.3-Flash', vram: '16 GB (shown)', note: 'Up to 2 GPUs; experts in RAM (UD-IQ1_S / UD-IQ2_XXS). 16 GiB card shown as main and peer.' },
       { name: 'Mistral 5 Nano', vram: '16 GB (examples 32 GB)', note: 'Up to 6 GPUs; experts in RAM (MXFP4 pack). No single-card VRAM floor stated.' },
-      { name: 'Muse Glimmer 1.5', vram: '12 GB (STQ) / 16 GB (NVFP4)', note: 'Dense NVFP4, up to 8 GPUs.' },
+      { name: 'Muse Glimmer 1.5', vram: '12 GB (STQ) / 16 GB (NVFP4)', note: 'Dense NVFP4, up to 8 GPUs.', minVram: 12 },
     ],
     offload: 'Multi-card expert offload is the core design: MoE experts live in system RAM and are computed on CPU or on a peer GPU. Modes: split (layers across cards) and peer (a second card holds and computes experts) — peer cards may be Ada (sm_89) or Ampere (sm_80/86) with -DPEER_ADA=ON / -DPEER_AMPERE=ON, but only for Flash-Next, GLM, DeepSeek and Hy4. Dense models do not offload experts.' },
   { name: 'Basalt-Ada', family: 'ilfarpro', kind: 'engine', color: '#c2410c', ribbon: '#fbbf24', motif: 'diamond',
@@ -335,10 +346,10 @@ const GIFTS = [
     why: 'Basalt Ada is a fork of Basalt that extends support backwards: from Blackwell to Ada Lovelace. Same MoE engine, experts in system RAM, now on RTX 40-series cards.',
     url: 'https://github.com/ilfarpro/basalt-ada', note: 'Fork of jesdga95/basalt (ilfarpro/basalt-ada). New fork — only Qwen3.8-Flash-Next (UD Q4/Q5/Q6) and DeepSeek-V4.1-Flash 1214 are supported right now, and prebuilts are pending: build from source. Linux x86-64 (AVX2) or Windows 10 1903+ x64, CUDA 13 / cuBLAS, experts that do not fit in VRAM live in system RAM.',
     models: [
-      { name: 'Qwen3.8-Flash-Next UD-Q4_K_XL', vram: 'no floor stated', note: 'Ada main ✅ (README table); Ada peer implemented, untested; Blackwell peer ✅.' },
-      { name: 'Qwen3.8-Flash-Next UD-Q5_K_XL', vram: 'no floor stated', note: 'Ada main ✅; Ada peer implemented, untested; Blackwell peer ✅.' },
-      { name: 'Qwen3.8-Flash-Next UD-Q6_K_XL', vram: 'no floor stated', note: 'Ada main ✅; Ada peer implemented, untested; Blackwell peer ✅.' },
-      { name: 'DeepSeek-V4.1-Flash 1214 STQ-2.250bpw', vram: '128 GB+ RAM', note: 'Ada main ✅; Ada peer untested; Blackwell peer ✅. No single-card VRAM floor stated.' },
+      { name: 'Qwen3.8-Flash-Next UD-Q4_K_XL', vram: 'no floor stated', note: 'Ada main ✅ (README table); Ada peer implemented, untested; Blackwell peer ✅.', minRam: 96 },
+      { name: 'Qwen3.8-Flash-Next UD-Q5_K_XL', vram: 'no floor stated', note: 'Ada main ✅; Ada peer implemented, untested; Blackwell peer ✅.', minRam: 128 },
+      { name: 'Qwen3.8-Flash-Next UD-Q6_K_XL', vram: 'no floor stated', note: 'Ada main ✅; Ada peer implemented, untested; Blackwell peer ✅.', minRam: 128 },
+      { name: 'DeepSeek-V4.1-Flash 1214 STQ-2.250bpw', vram: '128 GB+ RAM', note: 'Ada main ✅; Ada peer untested; Blackwell peer ✅. No single-card VRAM floor stated.', minRam: 128 },
     ],
     offload: 'Ada (sm_89) main card accepts an Ada peer (untested) or a Blackwell peer (recommended); a Blackwell main card can also take an Ada card as the expert tier (-DPEER_ADA=ON). MoE experts live in system RAM and are computed on a peer GPU where available.' },
   { name: 'MegaCapybara', family: 'perkel666', kind: 'engine', color: '#b45309', ribbon: '#fbbf24', motif: 'star',
@@ -346,15 +357,24 @@ const GIFTS = [
     why: 'The fastest inference engine for Qwen3.8-27B and Qwen3.8 Flash-Next on the RTX 5090: 540 tokens/s for one agent in Tiny size (313 in XXL), up to 12 agents on one shared context pool, contexts up to 1M tokens.',
     url: 'https://github.com/perkel666/MegaCapybara', note: 'RTX 5090 only (MXFP4/MXFP6 kernels the card computes natively), Windows 11 x64 or Linux x86-64. 32 GB RAM minimum (64 GB for Flash-Next); 15-30 GB of disk per model for Qwen3.8-27B, 65-80 GB for Qwen3.8 Flash-Next.',
     models: [
-      { name: 'Qwen3.8-27B', vram: '32 GB', note: 'Tiny 540 / Small 495 / Medium 440 / Large 377 / XXL 313 tokens/s for one agent (greedy, thinking off, overclocked card); up to 12 agents on one shared context pool.' },
-      { name: 'Qwen3.8 Flash-Next', vram: '32 GB', note: '64 GB RAM and 65-80 GB of disk; same shared-pool, continuous-batching serving.' },
+      { name: 'Qwen3.8-27B', vram: '32 GB', note: 'Tiny 540 / Small 495 / Medium 440 / Large 377 / XXL 313 tokens/s for one agent (greedy, thinking off, overclocked card); up to 12 agents on one shared context pool.', minVram: 32, minRam: 32 },
+      { name: 'Qwen3.8 Flash-Next', vram: '32 GB', note: '64 GB RAM and 65-80 GB of disk; same shared-pool, continuous-batching serving.', minVram: 32, minRam: 64 },
     ],
     offload: 'Single RTX 5090: no multi-card offload. Idle conversations evict from VRAM to RAM, then to disk (queue-aware Belady-style eviction); preemption swaps the youngest agent whole to RAM and resumes without recompute.' },
   { name: 'Strata', family: 'Niko1221', kind: 'engine', color: '#9f1239', ribbon: '#38bdf8', motif: 'tree',
     who: 'Consumer hardware of any brand — Intel, AMD, NVIDIA, Apple', why: 'Big AI models on any consumer hardware: one-click install for Windows / Linux / Mac.',
     url: 'https://github.com/Niko1221/Strata', note: 'Strata mainline runs one model (Qwen3.8-Flash-Next) in several quant sizes; RAM decides which size fits, not the card (docs/MODELS.md).',
     models: [
-      { name: 'Qwen3.8-Flash-Next', vram: '12 GB+', note: 'RAM picks the size: 32 GB Coder (256/512 experts), 48 GB IQ2_XS/Q2_0, 64 GB IQ3_XXS/IQ3_S, 96 GB+ UD-IQ4_XS/UD-Q4_K_XL, 128-192 GB Q5/Q6/Q8_0. Measured on RTX 5070 (12 GB) and RX 9070 XT (16 GB).' },
+      { name: 'Qwen3.8-Flash-Next (Coder IQ1_M)', vram: '12 GB+', note: 'Smallest RAM tier: 32 GB (256/512 experts, coding version); 12-16 GB GPU in low-RAM mode.', minVram: 12, minRam: 32 },
+      { name: 'Qwen3.8-Flash-Next (Q2_0)', vram: '12 GB+', note: 'Pick-by-RAM tier 48 GB; 32 GB runs only in low-RAM mode with a 24 GB GPU.', minVram: 12, minRam: 48 },
+      { name: 'Qwen3.8-Flash-Next (IQ2_XS)', vram: '12 GB+', note: 'Recommended default; pick-by-RAM tier 48 GB.', minVram: 12, minRam: 48 },
+      { name: 'Qwen3.8-Flash-Next (IQ3_XXS)', vram: '12 GB+', note: 'Pick-by-RAM tier 64 GB.', minVram: 12, minRam: 64 },
+      { name: 'Qwen3.8-Flash-Next (IQ3_S)', vram: '12 GB+', note: 'Pick-by-RAM tier 64 GB, with little else open.', minVram: 12, minRam: 64 },
+      { name: 'Qwen3.8-Flash-Next (UD-IQ4_XS)', vram: '12 GB+', note: 'Pick-by-RAM tier 96 GB; about 72 GB RAM for all experts in RAM, slower below ~80 GB.', minVram: 12, minRam: 96 },
+      { name: 'Qwen3.8-Flash-Next (UD-Q4_K_XL)', vram: '12 GB+', note: 'Measured on RTX 5070 (12 GB) with 64 GB RAM on Windows; pick-by-RAM tier 96 GB.', minVram: 12, minRam: 96 },
+      { name: 'Qwen3.8-Flash-Next (UD-Q5_K_XL)', vram: '12 GB+', note: 'Pick-by-RAM tier 128-192 GB for every expert in RAM.', minVram: 12, minRam: 128 },
+      { name: 'Qwen3.8-Flash-Next (UD-Q6_K_XL)', vram: '12 GB+', note: 'Pick-by-RAM tier 128-192 GB for every expert in RAM.', minVram: 12, minRam: 128 },
+      { name: 'Qwen3.8-Flash-Next (Q8_0)', vram: '12 GB+', note: 'Pick-by-RAM tier 128-192 GB for every expert in RAM.', minVram: 12, minRam: 128 },
     ],
     offload: 'Multi-GPU: layer split across NVIDIA cards (RTX 20+, compute 7.5+) — each card keeps an expert cache for its own layers, so two cards hold about twice the experts. Experts otherwise live in system RAM (shard 1) or, in low-RAM mode, are mapped from the SSD on a big card.' },
   { name: 'AdaStack', family: 'SaltShakerer', kind: 'engine', color: '#be123c', ribbon: '#ffd166', motif: 'star',
@@ -374,51 +394,71 @@ const GIFTS = [
     who: 'Windows and Linux locals who want several model packs in one install', why: 'One-click install: Qwen3.8-Flash-Next on Strata\'s engine, plus GLM 5.3 Flash, DeepSeek V4 Flash and more as additional packs in the same process.',
     url: 'https://github.com/simplexai-labs/PolyStrata', note: 'Multi-pack variant: several model packs sharing one engine process. VRAM floors are from PolyStrata docs/models/*.md; experts mostly stay in RAM, so RAM (not VRAM) decides the quant.',
     models: [
-      { name: 'Qwen3.8-Flash-Next', vram: '12 GB+', note: 'Strata engine unchanged; RAM picks size (32 GB Coder … 128+ GB Q8_0).' },
-      { name: 'DeepSeek V4 Flash', vram: '32 GB', note: 'Has run on 32 GB VRAM only (~11.5 GB taken before any expert); 72+ GB RAM beside a 32 GB card.' },
-      { name: 'GLM 5.3 Flash', vram: '32 GB', note: 'Has run on 32 GB VRAM only (~12 GB before any expert); 60+ GB RAM beside a 32 GB card (installer estimate).' },
-      { name: 'Gemma 4 26B-A4B', vram: '8 GB+', note: '~6 GB before any expert; 15-21 GB RAM beside an 8 GB card.' },
-      { name: 'Flint 40B-A2.5B', vram: '8 GB+', note: '~4 GB before any expert.' },
-      { name: 'Clover-35B-A3B-Preview', vram: '8 GB+', note: '~3.5 GB before any expert.' },
-      { name: 'Kolibri 1', vram: '8 GB+', note: '~4 GB before any expert; measured on 12 GB RTX 3060 and 32 GB cards.' },
-      { name: 'Qwen3.6-35B-A3B', vram: '8 GB+', note: '~5 GB before any expert.' },
-      { name: 'Inkling 2 Mini', vram: '8 GB+', note: '~3.7 GB before any expert at 32K context; also Apple Silicon (beta, M5 Ultra).' },
-      { name: 'Ornith 1.5', vram: '8 GB+', note: '~4 GB before any expert.' },
-      { name: 'Tiel Coder 35B-A3B', vram: '8 GB+', note: '~5 GB before any expert.' },
-      { name: 'LFM2.5-24B-A2B', vram: '8 GB+', note: '~4 GB before any expert; 16 GB RAM beside an 8 GB card. Run on an RX 6700 XT under Linux.' },
-      { name: 'Groot 19B-A3B', vram: '8 GB+', note: 'Q4_K_M text measured on an 8 GB RTX 5060 Laptop; 17 GB RAM.' },
-      { name: 'MiniCPM-V 4.7', vram: '8 GB+', note: '~5 GB before any expert; 19 GB RAM. AMD beta, run on an RX 7600.' },
+      { name: 'Qwen3.8-Flash-Next', vram: '12 GB+', note: 'Strata engine unchanged; RAM picks size (32 GB Coder … 128+ GB Q8_0).', minVram: 12, minRam: 32 },
+      { name: 'DeepSeek V4 Flash', vram: '32 GB', note: 'Has run on 32 GB VRAM only (~11.5 GB taken before any expert); 72+ GB RAM beside a 32 GB card.', minVram: 32, minRam: 72 },
+      { name: 'GLM 5.3 Flash', vram: '32 GB', note: 'Has run on 32 GB VRAM only (~12 GB before any expert); 60+ GB RAM beside a 32 GB card (installer estimate).', minVram: 32, minRam: 60 },
+      { name: 'Gemma 4 26B-A4B', vram: '8 GB+', note: '~6 GB before any expert; 15-21 GB RAM beside an 8 GB card.', minVram: 8, minRam: 15 },
+      { name: 'Flint 40B-A2.5B', vram: '8 GB+', note: '~4 GB before any expert.', minVram: 8, minRam: 22 },
+      { name: 'Clover-35B-A3B-Preview', vram: '8 GB+', note: '~3.5 GB before any expert.', minVram: 8, minRam: 16 },
+      { name: 'Kolibri 1', vram: '8 GB+', note: '~4 GB before any expert; measured on 12 GB RTX 3060 and 32 GB cards.', minVram: 8, minRam: 33 },
+      { name: 'Qwen3.6-35B-A3B', vram: '8 GB+', note: '~5 GB before any expert.', minVram: 8, minRam: 17 },
+      { name: 'Inkling 2 Mini', vram: '8 GB+', note: '~3.7 GB before any expert at 32K context; also Apple Silicon (beta, M5 Ultra).', minVram: 8, minRam: 13 },
+      { name: 'Ornith 1.5', vram: '8 GB+', note: '~4 GB before any expert.', minVram: 8, minRam: 18 },
+      { name: 'Tiel Coder 35B-A3B', vram: '8 GB+', note: '~5 GB before any expert.', minVram: 8, minRam: 18 },
+      { name: 'LFM2.5-24B-A2B', vram: '8 GB+', note: '~4 GB before any expert; 16 GB RAM beside an 8 GB card. Run on an RX 6700 XT under Linux.', minVram: 8, minRam: 16 },
+      { name: 'Groot 19B-A3B', vram: '8 GB+', note: 'Q4_K_M text measured on an 8 GB RTX 5060 Laptop; 17 GB RAM.', minVram: 8, minRam: 17 },
+      { name: 'MiniCPM-V 4.7', vram: '8 GB+', note: '~5 GB before any expert; 19 GB RAM. AMD beta, run on an RX 7600.', minVram: 8, minRam: 19 },
     ],
     offload: 'Two NVIDIA cards can share a model (multi-GPU); most weights stay in RAM beside a small card, and low-RAM mode maps experts from the SSD. Qwen3.8 runs on the Strata engine unchanged.' },
   { name: 'Ollama', family: 'Ollama', kind: 'engine', color: '#475569', ribbon: '#ffffff', motif: 'whisker',
     who: 'First-time local users who want pull, run, chat in one command', why: 'The friendly front door for local models.',
     url: 'https://github.com/ollama/ollama', note: 'The friendly front door for local models — pull, run, chat in one command. Library availability audited 2026-12-24: GLM is :cloud-only; DeepSeek has only :cloud and 511 GB MLX local tags; Hy4 and ERNIE need manual GGUF import; Neutrino-2 is absent. VRAM below is the smallest Ollama tag size (weight floor, plus KV).',
     models: [
-      { name: 'Qwen3.8-Flash-Next', vram: '105 GB tag', note: 'Smallest tag is 105 GB MLX NVFP4; smallest non-MLX tag is 120 GB q4_K_M.' },
-      { name: 'Qwen3.8-27B', vram: '18 GB tag', note: 'qwen3.8:27b, q4_K_M / NVFP4.' },
-      { name: 'DeepSeek-V4.1-Flash', vram: 'cloud only', note: 'Only :cloud tags and 511 GB MLX local tags in the library — no local GPU/GGUF tag. HF GGUF quants exist (1214 revision) for manual import.' },
-      { name: 'Qwen4-35B-A3B', vram: '36 GB tag', note: 'qwen4:35b-a3b, NVFP4 MLX (37 GB q4_K_M).' },
+      { name: 'Qwen3.8-Flash-Next', vram: '105 GB tag', note: 'Smallest tag is 105 GB MLX NVFP4; smallest non-MLX tag is 120 GB q4_K_M.', minVram: 105, minRam: 105 },
+      { name: 'Qwen3.8-27B', vram: '18 GB tag', note: 'qwen3.8:27b, q4_K_M / NVFP4.', minVram: 18, minRam: 18 },
+      { name: 'DeepSeek-V4.1-Flash', vram: 'cloud only', note: 'Only :cloud tags and 511 GB MLX local tags in the library — no local GPU/GGUF tag. HF GGUF quants exist (1214 revision) for manual import.', local: false },
+      { name: 'Qwen4-35B-A3B', vram: '36 GB tag', note: 'qwen4:35b-a3b, NVFP4 MLX (37 GB q4_K_M).', minVram: 36, minRam: 36 },
       { name: 'Hy4-flash', vram: 'manual import', note: 'Not in the official library (official hy4 is cloud-only); third-party imports exist (frob/hy4-flash, 139 GB) and HF GGUF quants can be imported with ollama create.' },
-      { name: 'Inkling 2 Mini', vram: '19 GB tag', note: 'iq4_NL; Ollama readme states it runs on a Mac with 32 GB+ memory.' },
+      { name: 'Inkling 2 Mini', vram: '19 GB tag', note: 'iq4_NL; Ollama readme states it runs on a Mac with 32 GB+ memory.', minVram: 19, minRam: 32 },
       { name: 'ERNIE-5.5-Flash', vram: 'manual import', note: 'Not in the library (only ERNIE 4.5 third-party models). HF GGUF quants (Preview, IQ1_M to Q3_K_M) can be imported with ollama create.' },
-      { name: 'Gemma 4', vram: '5 GB tag', note: 'Smallest tag is gemma4:e2b-it-qat (4.3 GB); larger 26B-A4B variants are 11-17 GB.' },
-      { name: 'Mistral 5 Nano', vram: '53 GB tag', note: 'mistral-5-nano, q4_K_M.' },
-      { name: 'Muse Glimmer 1.5', vram: '24 GB GPU', note: 'Ollama readme: runs on a single 24 GB GPU or a 32 GB Mac with 4-bit weights.' },
-      { name: 'GLM-5.3-Flash', vram: 'cloud only', note: 'Only :cloud in the library — no local tag. HF GGUF quants exist for manual import with ollama create.' },
+      { name: 'Gemma 4', vram: '5 GB tag', note: 'Smallest tag is gemma4:e2b-it-qat (4.3 GB); larger 26B-A4B variants are 11-17 GB.', minVram: 5, minRam: 5 },
+      { name: 'Mistral 5 Nano', vram: '53 GB tag', note: 'mistral-5-nano, q4_K_M.', minVram: 53, minRam: 53 },
+      { name: 'Muse Glimmer 1.5', vram: '24 GB GPU', note: 'Ollama readme: runs on a single 24 GB GPU or a 32 GB Mac with 4-bit weights.', minVram: 24, minRam: 32 },
+      { name: 'GLM-5.3-Flash', vram: 'cloud only', note: 'Only :cloud in the library — no local tag. HF GGUF quants exist for manual import with ollama create.', local: false },
     ],
     offload: 'Layer offload to CPU when VRAM runs out; layers split across available GPUs by the client. No peer expert-compute pool like Basalt.' },
   { name: 'vLLM', family: 'vLLM project', kind: 'engine', color: '#0369a1', ribbon: '#ffffff', motif: 'star',
     who: 'High-throughput OpenAI-compatible serving', why: 'High-throughput serving with PagedAttention batching.',
     url: 'https://github.com/vllm-project/vllm', note: 'High-throughput OpenAI-compatible serving with PagedAttention batching. Qwen publishes vLLM recipes for Qwen3.8-Flash-Next (FP8 / NVFP4 server builds).',
     models: [
-      { name: 'Any HF model vLLM supports (incl. the Qwen, DeepSeek, Hunyuan, Gemma, Mistral and GLM families; not Neutrino-2)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale, not a single consumer card. Several page models need nightly or dedicated builds: Hy4-flash (Docker image only), ERNIE-5.5-Flash (out-of-tree vLLM-ERNIE plugin), Qwen4, Inkling 2 Mini, Mistral 5 Nano and Muse Glimmer 1.5 (nightly).' },
+      { name: 'Qwen3.8-Flash-Next', vram: '130 GB agg. (NVFP4)', note: 'Recipe default NVFP4 vram_minimum_gb 130 (FP8 250, BF16 423); host RAM at least 51 GB.', minVram: 130, minRam: 51 },
+      { name: 'Qwen3.8-27B', vram: '24 GB (INT4/MXFP4)', note: 'Smallest recipe variants INT4 and MXFP4 at vram_minimum_gb 24 (NVFP4 32, FP8 38).', minVram: 24 },
+      { name: 'DeepSeek-V4.1-Flash', vram: '614 GB agg.', note: 'Default mixed MXFP4/MXFP8 variant vram_minimum_gb 614 aggregate (DGX Station GB300 TP1 exception 244).', minVram: 614 },
+      { name: 'Qwen4-35B-A3B', vram: '30 GB (NVFP4)', note: 'NVFP4 vram_minimum_gb 30 with a 41.0 GB BF16 N-gram table in host RAM; FP8 48 GB VRAM / 20.5 GB RAM.', minVram: 30, minRam: 41 },
+      { name: 'Hy4-flash', vram: '345 GB (FP8)', note: 'Dedicated Docker images only (no released wheel); FP8 vram_minimum_gb 345.', minVram: 345 },
+      { name: 'Inkling 2 Mini', vram: '24 GB (NVFP4/MXFP8)', note: 'Mixed NVFP4/MXFP8 variant vram_minimum_gb 24; nightly build.', minVram: 24 },
+      { name: 'ERNIE-5.5-Flash', vram: '200 GB (Preview FP4)', note: 'Out-of-tree vLLM-ERNIE plugin pinned to vLLM 0.32.0, NVIDIA only; smallest Preview FP4 variant 200 GB.', minVram: 200 },
+      { name: 'Gemma 4', vram: '4 GB (E2B QAT)', note: 'Smallest official E2B mobile QAT variant at vram_minimum_gb 4; larger variants are higher.', minVram: 4 },
+      { name: 'Mistral 5 Nano', vram: '76 GB (MXFP4)', note: 'Official MXFP4 checkpoint 63.3 GB, vram_minimum_gb 76; single GPU on H200/B200/B300/RTX PRO 6000; nightly.', minVram: 76 },
+      { name: 'Muse Glimmer 1.5', vram: '21 GB (NVFP4)', note: 'Smallest NVFP4 vram_minimum_gb 21 (17.4 GB weights, Blackwell or RTX 4090 weight-only); nightly / dedicated image.', minVram: 21 },
+      { name: 'GLM-5.3-Flash', vram: '229 GB (NVFP4)', note: 'Smallest NVFP4 vram_minimum_gb 229 (native FP8 386, BF16 772).', minVram: 229 },
     ],
     offload: 'Tensor parallel (and pipeline parallel) splits weights and KV across GPUs; --cpu-offload-gb moves expert/dense weights to CPU RAM. MoE experts are not given a peer-compute pool.' },
   { name: 'SGLang', family: 'SGLang project', kind: 'engine', color: '#854d0e', ribbon: '#ffffff', motif: 'snowflake',
     who: 'Structured and parallel generation at scale', why: 'RadixAttention serving engine, strong on structured and parallel generation.',
     url: 'https://github.com/sgl-project/sglang', note: 'RadixAttention serving engine, strong on structured and parallel generation. Qwen publishes a SGLang cookbook for Qwen3.8-Flash-Next.',
     models: [
-      { name: 'Any HF model SGLang supports (incl. the Qwen, DeepSeek, Hunyuan, Gemma, Mistral and GLM families; not Neutrino-2)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale. Several page models are day-0 only (source PR or dev image, not a released wheel): Hy4-flash, DeepSeek, Qwen4, Inkling 2 Mini, Mistral 5 Nano and Muse Glimmer 1.5.' },
+      { name: 'Qwen3.8-Flash-Next', vram: '126 GB (NVFP4)', note: 'NVFP4 126 GiB incl. 47.7 GiB FP8 N-gram PLE table; single-GPU recipe is a 96 GB RTX PRO 6000 with PLE offloaded to host RAM (64 GB free).', minVram: 126, minRam: 64 },
+      { name: 'Qwen3.8-27B', vram: '21 GB (NVFP4)', note: 'NVFP4 20.4 GiB; published single-GPU recipe is RTX 5090 (32 GB), FP8 at ~28.5 GB also measured.', minVram: 21 },
+      { name: 'DeepSeek-V4.1-Flash', vram: '400 GB (NVFP4)', note: 'NVFP4 399.5 GiB; published cells are multi-GPU only (4x B300, 8x RTX PRO 6000); preview Docker/nightly only.', minVram: 400 },
+      { name: 'Qwen4-35B-A3B', vram: '44 GB (NVFP4)', note: 'NVFP4 44 GiB incl. FP8 PLE table; RTX 5090 recipe offloads only the PLE table to host RAM (~25 GiB).', minVram: 44, minRam: 25 },
+      { name: 'Hy4-flash', vram: '268 GB (FP8)', note: 'FP8 267.4 GiB; source-branch / dev image only; cookbook lists H200/B300/GB300 only.', minVram: 268 },
+      { name: 'Inkling 2 Mini', vram: '19 GB (NVFP4/MXFP8)', note: 'Mixed-precision checkpoint 18.8 GiB; single-GPU TP1 on RTX 5090 (32 GB) and others; day-0 image only.', minVram: 19 },
+      { name: 'ERNIE-5.5-Flash', vram: '155 GB (Preview FP4)', note: 'FP4 (Preview) 154.5 GiB; needs 2x B300/GB300 or 4x B200/GB200 (expert-parallel); dev image / prerelease only.', minVram: 155 },
+      { name: 'Gemma 4', vram: '10 GB (E2B BF16)', note: 'Smallest variant gemma-4-E2B-it, BF16 only, 9.5 GiB; cookbook hardware table starts at H200/B200/MI300X class.', minVram: 10 },
+      { name: 'Mistral 5 Nano', vram: '59 GB (MXFP4)', note: 'MXFP4/MXFP8 checkpoint 58.9 GiB; verified only as 4x GB300 / 4x B300; day-0 image only.', minVram: 59 },
+      { name: 'Muse Glimmer 1.5', vram: '17 GB (NVFP4)', note: 'NVFP4 16.2 GiB, Blackwell only; verified single-GPU on RTX 5090 and data-centre cards; PR image only.', minVram: 17 },
+      { name: 'GLM-5.3-Flash', vram: '191 GB (NVFP4)', note: 'NVFP4 190.4 GiB (AMD MXFP4 172.4 GiB); cookbook recipes are multi-GPU.', minVram: 191 },
     ],
     offload: 'Tensor-parallel and expert-parallel routing across GPUs for MoE; CPU offload option for weights (--cpu-offload-gb). No Basalt-style RAM expert tier with peer compute.' },
 ];
@@ -1837,9 +1877,13 @@ function selectGift(gift) {
     <div class="meta"><b>For:</b> ${gift.who || gift.family}</div>
     <p><b>Why:</b> ${gift.why || gift.note}</p>
     <p>${gift.note}</p>
-    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, vram, note, generic }) => `<div class="engine-row clickable" data-gift="${engine.name}" title="Open ${engine.name}"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${vram}</span><span class="model-note">${generic ? 'Generic support — ' : ''}${note || ''}</span></div>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
+    ${isModel ? `<div class="kicker" style="margin-top:10px">${hardwareState ? 'Engines that run this on your hardware' : 'Engines that run this'}</div><div class="engine-list">${enginesThatRun(gift).map(({ engine, entry, fit }) => `<div class="engine-row clickable" data-gift="${engine.name}" title="Open ${engine.name}"><input type="checkbox" disabled ${hardwareState && checkGift(engine, hardwareState).ok ? 'checked' : ''}><span class="engine-name">${engine.name}</span><span class="model-vram">${entry.vram}</span><span class="model-note">${hardwareState && fit === 'unknown' ? 'Possible — no stated floor — ' : ''}${entry.note || ''}</span></div>`).join('') || (hardwareState ? '<p class="meta">No engine on this page fits your hardware for this model.</p>' : '<p class="meta">No engine on this page lists it yet.</p>')}</div>` : ''}
     ${isModel ? '' : linkHtml}
-    ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs</div><div class="model-list">${gift.models.map((m) => `<div class="model-row" data-gift="${m.name}"><span class="model-name">${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`).join('')}</div>` : ''}
+    ${gift.models ? `<div class="kicker" style="margin-top:10px">Models it runs${hardwareState ? ' on your hardware' : ''}</div><div class="model-list">${gift.models.map((m) => {
+      const fit = hardwareState ? entryFit(m, hardwareState) : 'yes';
+      if (hardwareState && fit === 'no') return '';
+      return `<div class="model-row" data-gift="${m.name}"><span class="model-name">${hardwareState ? (fit === 'yes' ? '✓ ' : '? ') : ''}${m.name}</span><span class="model-vram">${m.vram}</span>${m.note ? `<span class="model-note">${m.note}</span>` : ''}</div>`;
+    }).join('')}</div>` : ''}
     ${gift.offload ? `<p class="offload"><b>Multi-card / offload:</b> ${gift.offload}</p>` : ''}
     ${isModel ? linkHtml : ''}
     <div class="tags">
@@ -1849,7 +1893,7 @@ function selectGift(gift) {
     </div>`;
   // Referenced engines/models in the card are clickable: open that gift.
   detailEl.querySelectorAll('.engine-row, .model-row').forEach((row) => {
-    const target = GIFTS.find((g) => g.name === row.dataset.gift || ENGINE_ALIASES[row.dataset.gift] === g.name);
+    const target = GIFTS.find((g) => g.name === row.dataset.gift || ENGINE_ALIASES[row.dataset.gift] === g.name || row.dataset.gift.startsWith(g.name + ' '));
     if (!target) return;
     row.classList.add('clickable');
     row.title = 'Open ' + target.name;
@@ -1920,51 +1964,25 @@ const DEVICES = [
 ];
 // os: allowed OSes. makers/gens: allowed. minVRAM/minRAM: GB.
 const HARDWARE_RULES = {
-  // 512-expert MoE: BF16 360 GB, FP8 186 GB, NVFP4 133 GB — local runs are
-  // GGUF quants via PolyStrata/Strata (12 GB VRAM floor), Basalt (Blackwell,
-  // experts offload to RAM) or llama.cpp. RAM picks the quant; each tier
-  // names the measured quality cost. Gens include ampere/turing: PolyStrata
-  // lists RTX 20/30/40/50. Intel Arc is a Linux source build (checked in checkGift).
-  'Qwen3.8-Flash-Next': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple', 'intel'],
-    gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel'],
-    tiers: [
-      { minVRAM: 12, minRAM: 128, quant: 'UD-Q5_K_XL / UD-Q6_K_XL / Q8_0', best: true,
-        note: 'Top of the quant ladder: UD-Q5/Q6/Q8_0 reach 94.6-100% same top token as Q8_0 (PolyStrata). Strata MODELS.md: 128-192 GB holds every expert of the 5-8-bit files.' },
-      { minVRAM: 12, minRAM: 96, quant: 'UD-Q4_K_XL / UD-IQ4_XS',
-        note: 'UD-Q4_K_XL is 93.1% same top token as Q8_0 (PolyStrata). 96 GB or more fits the largest sizes (PolyStrata installer table).' },
-      { minVRAM: 12, minRAM: 64, quant: 'IQ3_S / IQ3_XXS',
-        note: 'IQ3_S matches the full model on the published tests (PolyStrata); IQ3_XXS is 88.7% same top-1 as BF16 (Basalt bench).' },
-      { minVRAM: 12, minRAM: 48, quant: 'IQ2_XS / Q2_0',
-        note: 'Measurable drop: OpenEvals UD-Q2_K_XL index 64.55 vs UD-Q4_K_XL 68.45 (DeepSWE 57.5 vs 60.8).' },
-      { minVRAM: 12, minRAM: 32, quant: 'Coder (code only) or Gyro-S',
-        note: 'Coder keeps 256/512 experts — 91% of full SWE-bench Verified, weaker outside code. Gyro-S is smallest (27.6 GB combined) but lower quality. A 24 GB card + 32 GB RAM can also run Q2_0/IQ2_XS in low-RAM mode.' },
-    ] },
-  'Qwen3.8-27B': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'apple'], gens: ['blackwell', 'ada', 'apple'], minVRAM: 16, minRAM: 32, note: 'Dense 27B — Basalt NVFP4 (16 GB) or GGUF quants (Q8_0 ≈ 28 GB); Apple Silicon via llama.cpp GGUF (UD-Q4_K_M 16.56 GB, needs 18 GB+ unified).' },
-  'DeepSeek-V4.1-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell', 'ada', 'ampere', 'turing'], minVRAM: 32, minRAM: 72, note: 'PolyStrata: 32 GB VRAM only (11.5 GB taken before any expert), 72 GB+ RAM. Basalt STQ packs target 128-192 GB system RAM.' },
-  'Qwen4-35B-A3B': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2', 'apple'], minVRAM: 8, minRAM: 16 },
-  'Hy4-flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell'], minVRAM: 16, minRAM: 96, note: 'Basalt only (Blackwell main; Ada only as a peer in a -DPEER_ADA=ON build). Guide states no single-card VRAM floor; examples use two 16 GB Blackwell cards. Official NVFP4 pack: 128 GB system RAM (96 GB tight).' },
+  // Neutrino-2 has no engine gift on this page (Fermion native build only),
+  // so its verdict falls back to this rule; every other model is derived
+  // from engine x model fit instead (see modelHardwareVerdict).
   'Neutrino-2': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'apple'], minVRAM: 8, minRAM: 16, note: 'Fermion native build only (Apple Silicon, macOS 26+, or an NVIDIA GPU) — no GGUF/HF serving build exists, so no engine on this page runs it. 8 GB/16 GB are the smallest tested-class figures, not a stated floor.' },
-  'Inkling 2 Mini': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple'], gens: ['blackwell', 'ada', 'rdna4', 'rdna3', 'rdna2', 'apple'], minVRAM: 8, minRAM: 16 },
-  'ERNIE-5.5-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell'], minVRAM: 16, minRAM: 192, note: 'Basalt guide: ~152.6 GiB loaded footprint; 192 GB system RAM recommended for 16-32 GB GPUs. Guide states no single-card VRAM floor; the 16 GB examples are two-card peer runs.' },
-  'Gemma 4': { os: ['windows', 'linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'rdna4', 'rdna3', 'rdna2'], minVRAM: 8, minRAM: 16, note: 'PolyStrata: 8 GB VRAM, 15-21 GB RAM beside an 8 GB card (AMD beta, Linux/Windows).' },
-  'Mistral 5 Nano': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell'], minVRAM: 16, minRAM: 48, note: '95B MoE (NemoChonk): MXFP4 pack ~47 GB, experts in RAM. Basalt docs state no single-card floor; examples use 32 GB cards.' },
-  'Muse Glimmer 1.5': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'apple'], gens: ['blackwell', 'apple'], minVRAM: 12, minRAM: 32, note: 'Basalt STQ 12 GB / NVFP4 16 GB (Blackwell); llama.cpp GGUF UD-IQ4_XS 15.68 GB on Apple Silicon (16 GB+ unified).' },
-  'GLM-5.3-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell'], minVRAM: 16, minRAM: 96, note: 'Basalt: 78 GiB of routed experts live in RAM (63.4 GiB in the shipped profile); 16 GiB cards shown. PolyStrata: 32 GB VRAM + 60 GB RAM (installer estimate).' },
   'llama.cpp': { os: ['windows', 'macos', 'linux'], makers: ['nvidia', 'amd', 'apple', 'intel', 'cpu'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel', 'cpu'], minVRAM: 0, minRAM: 8 },
   'Basalt': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell'], minVRAM: 12, minRAM: 32, note: 'Blackwell (sm_120/sm_121) only — a 3090 is not enough.' },
   'Basalt-Ada': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['ada', 'blackwell'], minVRAM: 12, minRAM: 96, note: 'Ada (sm_89) or Blackwell main card — fork of Basalt. Its only models are Qwen3.8-Flash-Next UD-Q4/Q5/Q6 (96-128 GB RAM) and DeepSeek 1214 (128 GB+ RAM). Source build only; a 3090 is not supported.' },
   'Strata': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple', 'intel'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel'], minVRAM: 12, minRAM: 32, note: 'RTX 20/30/40/50 (measured on an RTX 3090); AMD RDNA3/RDNA4 validated; Intel Arc experimental, Linux source build only.' },
   'MegaCapybara': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell'], minVRAM: 32, minRAM: 32, note: 'RTX 5090 (32 GB) only — MXFP4/MXFP6 kernels; Flash-Next needs 64 GB RAM.' },
   'AdaStack': { os: ['windows'], makers: 'nvidia', gens: ['ada'], minVRAM: 16, minRAM: 16, note: 'sm_89 (Ada) only — standalone AdaStack backend, Windows 11 WDDM. No stated VRAM/RAM minimum; only validated on a 16 GiB RTX 4090 laptop. Not a Basalt fork.' },
-  'PolyStrata': { os: ['windows', 'linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2'], minVRAM: 8, minRAM: 16 },
+  'PolyStrata': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2', 'apple'], minVRAM: 8, minRAM: 16, note: 'macOS beta (Qwen4, Inkling only).' },
   'Ollama': { os: ['windows', 'macos', 'linux'], makers: ['nvidia', 'amd', 'apple', 'intel', 'cpu'], gens: ['blackwell', 'ada', 'ampere', 'turing', 'rdna4', 'rdna3', 'rdna2', 'apple', 'intel', 'cpu'], minVRAM: 4, minRAM: 8 },
   'vLLM': { os: ['linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3'], minVRAM: 24, minRAM: 16, note: 'Server-scale: most page models need 100+ GB aggregate VRAM (see Compatibility matrix); 24 GB is the smallest recipe floor among page models.' },
-  'SGLang': { os: ['linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3'], minVRAM: 24, minRAM: 16, note: 'Server-scale: most page models need 100+ GB aggregate VRAM (see Compatibility matrix); 21-24 GB is the smallest single-GPU recipe among page models.' },
+  'SGLang': { os: ['linux'], makers: ['nvidia', 'amd'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3'], minVRAM: 24, minRAM: 16, note: '17 GB is the smallest single-GPU recipe (Muse Glimmer 1.5); larger page models need 100+ GB aggregate VRAM (see Compatibility matrix).' }
 };
 function normalizeRule(r) {
   return { ...r, makers: Array.isArray(r.makers) ? r.makers : [r.makers] };
 }
-function checkGift(gift, hw) {
+function checkByRule(gift, hw) {
   // Partial picks count: a gift is disqualified as soon as ANY picked
   // characteristic (OS, GPU/chip, RAM) rules it out, even if the rest
   // of the form is still empty.
@@ -2013,6 +2031,69 @@ function checkGift(gift, hw) {
   if (ram !== undefined && ram < r.minRAM) return { ok: false, reason: `needs ${r.minRAM} GB+ RAM (you have ${ram})` };
   return { ok: true, reason: r.note || 'fits' };
 }
+
+// Engine-level fit only: OS, maker, generation and the engine's own VRAM/RAM
+// floor. Per-model VRAM/RAM is checked separately with entryFit.
+function engineLevelFits(engine, hw) {
+  return checkByRule(engine, hw).ok;
+}
+// 'yes' = every stated floor passes; 'no' = a stated floor fails or the entry
+// is cloud-only; 'unknown' = the docs state no floor for this model.
+function entryFit(entry, hw) {
+  if (!hw || (!hw.os && !hw.device && !hw.ram)) return 'yes';
+  if (entry.local === false) return 'no';
+  const vram = hw.device ? (hw.device.mem ?? hw.device.vram) : undefined;
+  const ram = hw.device?.mem ?? hw.ram;
+  if (vram !== undefined && entry.minVram != null && vram < entry.minVram) return 'no';
+  if (ram !== undefined && entry.minRam != null && ram < entry.minRam) return 'no';
+  if (entry.minVram == null || entry.minRam == null) return 'unknown';
+  return 'yes';
+}
+function entryMatches(m, gift) {
+  return (ENGINE_ALIASES[m.name] || m.name) === gift.name
+    || m.name.startsWith(gift.name + ' ') || m.name.startsWith(gift.name + ' (');
+}
+// A model is possible only if a fitting engine can run it: pick the
+// best fitting variant (largest RAM tier) from the best fitting engine.
+function modelHardwareVerdict(gift, hw) {
+  const matches = GIFTS.filter((g) => g.kind === 'engine' && g.models)
+    .map((engine) => ({ engine, entries: engine.models.filter((m) => entryMatches(m, gift)) }))
+    .filter((x) => x.entries.length)
+    .sort((a, b) => (ENGINE_PRIORITY[a.engine.name] ?? 99) - (ENGINE_PRIORITY[b.engine.name] ?? 99));
+  if (!matches.length) {
+    // No engine on the page lists this model (e.g. Neutrino-2, Fermion
+    // native only): fall back to its own rule.
+    return HARDWARE_RULES[gift.name] ? checkByRule(gift, hw) : { ok: true, reason: 'no engine lists it yet' };
+  }
+  let bestYes = null, bestUnknown = null;
+  for (const { engine, entries } of matches) {
+    if (!engineLevelFits(engine, hw)) continue;
+    const fits = entries.map((entry) => ({ entry, fit: entryFit(entry, hw) }));
+    const yes = fits.filter((f) => f.fit === 'yes').sort((a, b) => (b.entry.minRam ?? 0) - (a.entry.minRam ?? 0))[0];
+    if (yes && !bestYes) bestYes = { engine, ...yes };
+    const unk = fits.find((f) => f.fit === 'unknown');
+    if (unk && !bestUnknown) bestUnknown = { engine, ...unk };
+  }
+  if (bestYes) return { ok: true, reason: `Runs via ${bestYes.engine.name} (${bestYes.entry.vram}${bestYes.entry.minRam != null ? `, ${bestYes.entry.minRam} GB RAM` : ''})` };
+  if (bestUnknown) return { ok: true, unknown: true, reason: `Possible via ${bestUnknown.engine.name} — docs state no floor for this model` };
+  return { ok: false, reason: 'No engine on this page can run it on this hardware' };
+}
+function checkGift(gift, hw) {
+  // Partial picks count: a gift is disqualified as soon as ANY picked
+  // characteristic (OS, GPU/chip, RAM) rules it out, even if the rest
+  // of the form is still empty.
+  if (!hw || (!hw.os && !hw.device && !hw.ram)) return { ok: true, reason: 'no hardware picked yet' };
+  if (gift.mystery) return { ok: true, unknown: true, reason: 'new to us — no hardware rule yet' };
+  if (gift.kind === 'engine') {
+    const base = checkByRule(gift, hw);
+    if (!base.ok) return base;
+    // An engine is usable only if at least one of its models can run here.
+    return gift.models.some((m) => entryFit(m, hw) !== 'no')
+      ? base
+      : { ok: false, reason: 'Engine fits, but none of its models fit this VRAM/RAM' };
+  }
+  return modelHardwareVerdict(gift, hw);
+}
 // Engines whose own model lists name this gift (or a generic GGUF/HF
 // catch-all). Names differ between engines: 'DeepSeek V4 Flash' is
 // DeepSeek-V4.1-Flash, 'GLM 5.3 Flash' is GLM-5.3-Flash, etc.
@@ -2021,16 +2102,15 @@ function enginesThatRun(gift) {
   if (gift.kind !== 'model') return [];
   const out = [];
   for (const e of GIFTS.filter((g) => g.kind === 'engine' && g.models)) {
-    // With hardware picked, only engines that actually fit it are options:
-    // a 4080 (Ada) cannot run Basalt (Blackwell only), so it must not be listed.
-    if (hardwareState && !checkGift(e, hardwareState).ok) continue;
-    for (const m of e.models) {
-      const generic = m.name.startsWith('Any ') && gift.name !== 'Neutrino-2'; // no GGUF/HF serving build exists for it
-      if (generic || (ENGINE_ALIASES[m.name] || m.name) === gift.name) {
-        out.push({ engine: e, vram: m.vram, note: m.note, generic });
-        break;
-      }
-    }
+    const entries = e.models.filter((m) => entryMatches(m, gift));
+    if (!entries.length) continue;
+    if (hardwareState && !engineLevelFits(e, hardwareState)) continue;
+    const fits = entries.map((entry) => ({ entry, fit: hardwareState ? entryFit(entry, hardwareState) : 'yes' }));
+    // Best variant first: a confirmed fit beats an unknown floor, then the
+    // largest RAM tier (highest quality quant).
+    const chosen = fits.filter((f) => f.fit !== 'no')
+      .sort((a, b) => (a.fit === b.fit ? (b.entry.minRam ?? 0) - (a.entry.minRam ?? 0) : a.fit === 'yes' ? -1 : 1))[0];
+    if (chosen) out.push({ engine: e, entry: chosen.entry, fit: chosen.fit });
   }
   return out.sort((a, b) => (ENGINE_PRIORITY[a.engine.name] ?? 99) - (ENGINE_PRIORITY[b.engine.name] ?? 99));
 }
