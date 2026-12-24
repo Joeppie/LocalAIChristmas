@@ -228,6 +228,10 @@ const GIFTS = [
     who: 'Locals with 12 GB+ VRAM and 32 GB+ RAM — PolyStrata/Strata, Basalt (Blackwell) or llama.cpp GGUF',
     why: 'Flagship flash model — fast, agentic, and the current serving default. 512 experts: BF16 is 360 GB and FP8 186 GB, so local runs use GGUF quants (IQ1_S 65.6 GiB to Q8_0 178 GiB); smaller quants fit less RAM at lower measured quality.',
     url: 'https://huggingface.co/Qwen/Qwen3.8-Flash-Next', note: '512-expert MoE, 262K context. Engines: PolyStrata/Strata (Windows/Linux, 12 GB+), Basalt (Blackwell, experts in RAM), llama.cpp GGUF, and vLLM/SGLang for the 186 GB FP8 / 133 GB NVFP4 server builds.' },
+  { name: 'Qwen3.8-27B', family: 'Qwen / Alibaba', kind: 'model', color: '#2563eb', ribbon: '#7c3aed', motif: 'diamond', size: 'small',
+    who: 'Locals who want a compact dense Qwen3.8 with vision',
+    why: 'Qwen3.8-27B is the compact dense, vision-language member of the Qwen3.8 family: 27B parameters, 262K native context, Apache-2.0. Dense NVFP4 runs on Basalt (16 GB); GGUF quants (e.g. the super-adapter Q8_0 on the leaderboard) run on llama.cpp.',
+    url: 'https://huggingface.co/Qwen/Qwen3.8-27B', note: 'Dense 27B VLM (Qwen3.5 architecture), Apache-2.0. Basalt lists a dense NVFP4 pack (16 GB, up to 8 GPUs, no expert offload); GGUF quants via llama.cpp and unsloth.' },
   { name: 'DeepSeek-V4.1-Flash', family: 'DeepSeek', kind: 'model', color: '#4d6bfe', ribbon: '#a5b4fc', motif: 'snowflake', size: 'huge',
     who: 'Reasoning-heavy local users who want long chains of thought without a datacentre', why: 'Reasoning-first flash release, tuned for long chains of thought at low latency.',
     url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Reasoning-first flash release, tuned for long chains of thought at low latency.' },
@@ -360,6 +364,7 @@ const GIFTS = [
 /* Brand logos as self-contained data URIs (LobeHub for models, each repo's own file for engines). */
 const LOGOS = {
   "Qwen3.8-Flash-Next": "data:image/svg+xml;charset=utf-8,%3Csvg%20height%3D%221em%22%20style%3D%22flex%3Anone%3Bline-height%3A1%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%221em%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EQwen%3C%2Ftitle%3E%3Cpath%20d%3D%22M19.713%202.825h-5.907c0-.251-.066-.503-.196-.728L12.819.728A1.46%201.46%200%200%200%2011.559%200h-1.58c-.52%200-1%20.275-1.26.728l-2.42%204.19a1.45%201.45%200%200%200%200%201.453l.791%201.37c.26.448.74.727%201.26.727h11.36c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451l-.79-1.37a1.46%201.46%200%200%200-1.26-.728zM.195%209.905l2.951%205.115a1.46%201.46%200%200%200-.531.531l-.791%201.37a1.45%201.45%200%200%200%200%201.452l.79%201.37c.26.448.74.727%201.26.727h4.84c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451L5.086%207.083a1.46%201.46%200%200%200-1.26-.728h-1.58c-.52%200-1%20.276-1.26.728l-.79%201.37a1.45%201.45%200%200%200%200%201.452m15.888%2013.367%202.951-5.115c.217.125.469.196.728.196h1.582c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451l-2.42-4.191a1.46%201.46%200%200%200-1.259-.728h-1.582c-.52%200-1%20.276-1.259.728l-5.678%209.838a1.45%201.45%200%200%200%200%201.452l.79%201.37c.26.448.74.727%201.26.727h1.582c.52%200%201-.275%201.26-.728z%22%20fill%3D%22%23082dff%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E",
+  "Qwen3.8-27B": "data:image/svg+xml;charset=utf-8,%3Csvg%20height%3D%221em%22%20style%3D%22flex%3Anone%3Bline-height%3A1%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%221em%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EQwen%3C%2Ftitle%3E%3Cpath%20d%3D%22M19.713%202.825h-5.907c0-.251-.066-.503-.196-.728L12.819.728A1.46%201.46%200%200%200%2011.559%200h-1.58c-.52%200-1%20.275-1.26.728l-2.42%204.19a1.45%201.45%200%200%200%200%201.453l.791%201.37c.26.448.74.727%201.26.727h11.36c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451l-.79-1.37a1.46%201.46%200%200%200-1.26-.728zM.195%209.905l2.951%205.115a1.46%201.46%200%200%200-.531.531l-.791%201.37a1.45%201.45%200%200%200%200%201.452l.79%201.37c.26.448.74.727%201.26.727h4.84c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451L5.086%207.083a1.46%201.46%200%200%200-1.26-.728h-1.58c-.52%200-1%20.276-1.26.728l-.79%201.37a1.45%201.45%200%200%200%200%201.452m15.888%2013.367%202.951-5.115c.217.125.469.196.728.196h1.582c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451l-2.42-4.191a1.46%201.46%200%200%200-1.259-.728h-1.582c-.52%200-1%20.276-1.259.728l-5.678%209.838a1.45%201.45%200%200%200%200%201.452l.79%201.37c.26.448.74.727%201.26.727h1.582c.52%200%201-.275%201.26-.728z%22%20fill%3D%22%23082dff%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E",
   "Qwen4-35B-A3B": "data:image/svg+xml;charset=utf-8,%3Csvg%20height%3D%221em%22%20style%3D%22flex%3Anone%3Bline-height%3A1%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%221em%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EQwen%3C%2Ftitle%3E%3Cpath%20d%3D%22M19.713%202.825h-5.907c0-.251-.066-.503-.196-.728L12.819.728A1.46%201.46%200%200%200%2011.559%200h-1.58c-.52%200-1%20.275-1.26.728l-2.42%204.19a1.45%201.45%200%200%200%200%201.453l.791%201.37c.26.448.74.727%201.26.727h11.36c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451l-.79-1.37a1.46%201.46%200%200%200-1.26-.728zM.195%209.905l2.951%205.115a1.46%201.46%200%200%200-.531.531l-.791%201.37a1.45%201.45%200%200%200%200%201.452l.79%201.37c.26.448.74.727%201.26.727h4.84c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451L5.086%207.083a1.46%201.46%200%200%200-1.26-.728h-1.58c-.52%200-1%20.276-1.26.728l-.79%201.37a1.45%201.45%200%200%200%200%201.452m15.888%2013.367%202.951-5.115c.217.125.469.196.728.196h1.582c.52%200%201-.275%201.26-.728l.79-1.37a1.45%201.45%200%200%200%200-1.451l-2.42-4.191a1.46%201.46%200%200%200-1.259-.728h-1.582c-.52%200-1%20.276-1.259.728l-5.678%209.838a1.45%201.45%200%200%200%200%201.452l.79%201.37c.26.448.74.727%201.26.727h1.582c.52%200%201-.275%201.26-.728z%22%20fill%3D%22%23082dff%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E",
   "DeepSeek-V4.1-Flash": "data:image/svg+xml;charset=utf-8,%3Csvg%20height%3D%221em%22%20style%3D%22flex%3Anone%3Bline-height%3A1%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%221em%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EDeepSeek%3C%2Ftitle%3E%3Cpath%20d%3D%22M23.748%204.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434%201.202-.422%201.84.027%201.436.633%202.58%201.838%203.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526%205.526%200%2001-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365%2011.365%200%2000-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055%203.055%200%2001-.465.137%209.597%209.597%200%2000-2.883-.102c-1.885.21-3.39%201.102-4.497%202.623C.082%208.606-.231%2010.684.152%2012.85c.403%202.284%201.569%204.175%203.36%205.653%201.858%201.533%203.997%202.284%206.438%202.14%201.482-.085%203.133-.284%204.994-1.86.47.234.962.327%201.78.397.63.059%201.236-.03%201.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926%201.096-1.296%202.746-2.642%203.392-7.003.05-.347.007-.565%200-.845-.004-.17.035-.237.23-.256a4.173%204.173%200%20001.545-.475c1.396-.763%201.96-2.015%202.093-3.517.02-.23-.004-.467-.247-.588zM11.581%2018c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696%204.696%200%20011.529-.039c2.132.312%203.946%201.265%205.468%202.774.868.86%201.525%201.887%202.202%202.891.72%201.066%201.494%202.082%202.48%202.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306%200%2001.415-.287.302.302%200%2001.2.288.306.306%200%2001-.31.307.303.303%200%2001-.304-.308zm3.11%201.596c-.2.081-.399.151-.59.16a1.245%201.245%200%2001-.798-.254c-.274-.23-.47-.358-.552-.758a1.73%201.73%200%2001.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559%200%2001-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136%201.146.016.352.144.618.408%201.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z%22%20fill%3D%22%234D6BFE%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E",
   "Hy4-flash": "data:image/svg+xml;charset=utf-8,%3Csvg%20height%3D%221em%22%20style%3D%22flex%3Anone%3Bline-height%3A1%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%221em%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EHunyuan%3C%2Ftitle%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20fill%3D%22%230055E9%22%20r%3D%2212%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22M12%200c.518%200%201.028.033%201.528.096A6.188%206.188%200%200112.12%2012.28l-.12.001c-2.99%200-5.242%202.179-5.554%205.11-.223%202.086.353%204.412%202.242%206.146C3.672%2022.1%200%2017.479%200%2012%200%205.373%205.373%200%2012%200z%22%20fill%3D%22%23A8DFF5%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M5.286%205a2.438%202.438%200%2001.682%203.38c-3.962%205.966-3.215%2010.743%202.648%2015.136C3.636%2022.056%200%2017.452%200%2012c0-1.787.39-3.482%201.09-5.006.253-.435.525-.872.817-1.311A2.438%202.438%200%20015.286%205z%22%20fill%3D%22%230055E9%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M12.98.04c.272.021.543.053.81.093.583.106%201.117.254%201.538.44%206.638%202.927%208.07%2010.052%201.748%2015.642a4.125%204.125%200%2001-5.822-.358c-1.51-1.706-1.3-4.184.357-5.822.858-.848%203.108-1.223%204.045-2.441%201.257-1.634%202.122-6.009-2.523-7.506L12.98.039z%22%20fill%3D%22%2300BCFF%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M13.528.096A6.187%206.187%200%200112%2012.281a5.75%205.75%200%2000-1.71.255c.147-.905.595-1.784%201.321-2.501.858-.848%203.108-1.223%204.045-2.441%201.27-1.651%202.14-6.104-2.676-7.554.184.014.367.033.548.056z%22%20fill%3D%22%23ECECEE%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E",
@@ -663,8 +668,8 @@ function makePresent(gift) {
 
   const group = new THREE.Group();
   group.userData = { gift, isPresent: true, size: base, w, h, d };
-  // Ribbons + bow in their own subgroup so the fly-up animation can slide
-  // them off the package (along local +y) instead of just hiding them.
+  // Ribbons + bow in their own subgroup so the fly-up animation can shrink
+  // them away (solid bars would cover the label) and grow them back home.
   const ribbonsGroup = new THREE.Group();
   group.userData.ribbons = ribbonsGroup;
   group.add(ribbonsGroup);
@@ -1048,7 +1053,6 @@ function placePresent(gift) {
   const present = makePresent(gift);
   const { w, h, d } = present.userData;
   let px = null, pz = null, py = GROUND_Y + h / 2, stacked = false, rotOffset = 0;
-  let lean = false, leanYaw = 0, leanTilt = 0;
   const small = gift.size === 'small' || gift.size === 'tiny';
   const CAM_AZ = Math.atan2(12.5, 11); // initial camera direction (front of the pile)
   // Try to stack on a GROUND present (one stack per base, no towers) whose
@@ -1063,51 +1067,6 @@ function placePresent(gift) {
     }
     return false;
   }
-  // Engines can be propped up against a SIDE face (±x) of a bigger ground
-  // present, tilted 60-72 deg from flat, top edge resting on the support.
-  // Never front/back faces, and never in front of the support: the pack's
-  // centre must stay behind the support's front-face plane toward the
-  // camera, so it cannot cover the support's front text. Front (+z) points
-  // outward/up. Checked before ground placement for engines only.
-  function tryLean() {
-    if (gift.kind !== 'engine') return false;
-    const camDir = [11, 12.5]; // initial camera direction (front of the pile)
-    const camLen = Math.hypot(camDir[0], camDir[1]);
-    const supports = [...placed].filter((q) => q.ground && !q.hasStack).sort((m, n) => n.topY - m.topY);
-    for (const q of supports) {
-      const sides = [2, 3].sort((a, b) => hash01(gift.name + 'side' + a, 77) - hash01(gift.name + 'side' + b, 77));
-      for (const side of sides) {
-        const tilt = THREE.MathUtils.degToRad(60 + hash01(gift.name + 'tilt' + side, 78) * 12);
-        const topH = (d / 2) * Math.sin(tilt) + (h / 2) * Math.cos(tilt);
-        if (q.topY - GROUND_Y < topH + 0.05) continue; // top edge would float above the support
-        const faceLen = q.d; // ±x face width is the support's depth
-        if (w > faceLen + 0.4) continue; // too long to prop on this face
-        // Outward face normal in world coords (support local axes rotated by q.rot).
-        const n = side === 2 ? [Math.cos(q.rot), -Math.sin(q.rot)]
-              : [-Math.cos(q.rot), Math.sin(q.rot)];
-        const dotCam = (n[0] * camDir[0] + n[1] * camDir[1]) / camLen;
-        if (Math.abs(dotCam) > 0.6) continue; // too front- or back-facing: never lean there
-        const halfNormal = q.w / 2 + (d / 2) * Math.cos(tilt) + (h / 2) * Math.sin(tilt) - 0.03;
-        // Occlusion guard: pack centre must not pass the support's front
-        // face plane toward the camera (front face = local +z, half-depth).
-        const frontDot = (Math.sin(q.rot) * camDir[0] + Math.cos(q.rot) * camDir[1]) / camLen;
-        if (dotCam * halfNormal > frontDot * (q.d / 2) + 0.02) continue;
-        const yaw = Math.atan2(n[0], n[1]); // pack front (+z) points outward, long axis along the face
-        const cx = q.x + n[0] * halfNormal, cz = q.z + n[1] * halfNormal;
-        // Plan-footprint check vs everything except the support itself.
-        const [ew, ed] = effDims(w, 2 * ((d / 2) * Math.cos(tilt) + (h / 2) * Math.sin(tilt)), yaw);
-        const clear = placed.every((o) => {
-          if (o === q) return true;
-          const [ow, od] = effDims(o.w, o.d, o.rot || 0);
-          return Math.abs(cx - o.x) >= (ew / 2 + ow / 2) + 0.05 || Math.abs(cz - o.z) >= (ed / 2 + od / 2) + 0.05;
-        });
-        if (!clear) continue;
-        px = cx; pz = cz; py = topH; lean = true; leanYaw = yaw; leanTilt = tilt;
-        return true;
-      }
-    }
-    return false;
-  }
   function groundTry(a, r) {
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (footprintFree(x, z, w, d)) { px = x; pz = z; return true; }
@@ -1115,7 +1074,6 @@ function placePresent(gift) {
   }
   // Deterministic search: annulus outside the foliage overhang (~2.84 world).
   // Really small models go FORWARD: front sector facing the camera, outer ring.
-  if (gift.kind === 'engine') tryLean();
   for (let attempt = 0; attempt < 600 && px === null; attempt++) {
     if (small) {
       const a = CAM_AZ + (hash01(gift.name + 'a' + attempt, 31) * 2 - 1) * 0.95;
@@ -1136,19 +1094,13 @@ function placePresent(gift) {
   present.position.set(px, py, pz);
   // Front face (+z) points away from the trunk: world +z after rotation.y is
   // (sin, 0, cos), so atan2(px, pz) aims it straight out from the tree.
-  if (lean) {
-    present.rotation.order = 'YXZ';
-    present.rotation.y = leanYaw;
-    present.rotation.x = -leanTilt; // negative: top edge leans toward the support, front face up/outward
-  } else {
-    present.rotation.y = Math.atan2(px, pz) + rotOffset;
-  }
-  if (!stacked && !lean) {
+  present.rotation.y = Math.atan2(px, pz) + rotOffset;
+  if (!stacked) {
     present.rotation.x = (hash01(gift.name, 42) - 0.5) * 0.04;
     present.rotation.z = (hash01(gift.name, 43) - 0.5) * 0.04;
   }
   present.userData.home = { pos: present.position.clone(), rot: present.rotation.clone() };
-  placed.push({ x: px, z: pz, w, d, h, topY: py + h / 2, giftName: gift.name, kind: gift.kind, rot: present.rotation.y, ground: !stacked && !lean, hasStack: false });
+  placed.push({ x: px, z: pz, w, d, h, topY: py + h / 2, giftName: gift.name, kind: gift.kind, rot: present.rotation.y, ground: !stacked, hasStack: false });
   scene.add(present);
   presents.push(present);
   attachLogo(present);
@@ -1405,8 +1357,8 @@ function refreshHighlight() {
 
 /* Fly the selected present straight up above its spot, largest readable
  * face aimed dead at the camera (front for models, topside for engine
- * packs), ribbons sliding off; fly it home again on deselect, ribbons
- * sliding back on. The 'out' yaw/pitch are recomputed every frame from the
+ * packs), ribbons shrinking away; fly it home again on deselect, ribbons
+ * growing back on. The 'out' yaw/pitch are recomputed every frame from the
  * live camera, so the gift keeps facing the camera while it auto-orbits. */
 const FLY_OUT = 0.9, FLY_HOME = 0.8;
 function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
@@ -1420,7 +1372,7 @@ function startFly(present, mode) {
   flyAnims.set(present, {
     fromPos: present.position.clone(),
     fromRot: present.rotation.clone(),
-    fromRibbonY: present.userData.ribbons ? present.userData.ribbons.position.y : 0,
+    fromRibbonScale: present.userData.ribbons ? present.userData.ribbons.scale.x : 1,
     mode, t: 0, dur: mode === 'out' ? FLY_OUT : FLY_HOME,
   });
 }
@@ -1446,19 +1398,23 @@ function updateFlyAnims(dt) {
       present.rotation.y = lerpAngle(a.fromRot.y, d.yaw, e);
       present.rotation.x = a.fromRot.x + (d.pitch - a.fromRot.x) * e;
       present.rotation.z = a.fromRot.z * (1 - e);
-      // Ribbons slide off the package along local +y as it rises.
-      if (present.userData.ribbons) present.userData.ribbons.position.y = a.fromRibbonY + (present.userData.h + 0.35 - a.fromRibbonY) * e;
+      // Ribbons shrink away so the label is fully readable up close.
+      if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(a.fromRibbonScale * (1 - e));
     } else {
       const home = present.userData.home;
       present.position.lerpVectors(a.fromPos, home.pos, e);
       present.rotation.y = lerpAngle(a.fromRot.y, home.rot.y, e);
       present.rotation.x = a.fromRot.x + (home.rot.x - a.fromRot.x) * e;
       present.rotation.z = a.fromRot.z + (home.rot.z - a.fromRot.z) * e;
-      // Ribbons slide back onto the package on the way home.
-      if (present.userData.ribbons) present.userData.ribbons.position.y = a.fromRibbonY * (1 - e);
+      // Ribbons grow back onto the package on the way home.
+      if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(a.fromRibbonScale + (1 - a.fromRibbonScale) * e);
     }
     if (a.t >= a.dur) {
-      if (a.mode === 'home') present.position.copy(present.userData.home.pos), present.rotation.copy(present.userData.home.rot);
+      if (a.mode === 'home') {
+        present.position.copy(present.userData.home.pos);
+        present.rotation.copy(present.userData.home.rot);
+        if (present.userData.ribbons) present.userData.ribbons.scale.setScalar(1);
+      }
       flyAnims.delete(present);
     }
   }
@@ -1581,6 +1537,7 @@ const HARDWARE_RULES = {
       { minVRAM: 12, minRAM: 32, quant: 'Coder (code only) or Gyro-S',
         note: 'Coder keeps 256/512 experts — 91% of full SWE-bench Verified, weaker outside code. Gyro-S is smallest (27.6 GB combined) but lower quality. A 24 GB card + 32 GB RAM can also run Q2_0/IQ2_XS in low-RAM mode.' },
     ] },
+  'Qwen3.8-27B': { os: ['windows', 'linux'], makers: 'nvidia', gens: ['blackwell', 'ada'], minVRAM: 16, minRAM: 32, note: 'Dense 27B — Basalt NVFP4 (16 GB) or GGUF quants (Q8_0 ≈ 28 GB).' },
   'DeepSeek-V4.1-Flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell', 'ada'], minVRAM: 12, minRAM: 32, note: 'Blackwell via Basalt; Ada via PolyStrata on Linux only.' },
   'Qwen4-35B-A3B': { os: ['windows', 'linux', 'macos'], makers: ['nvidia', 'amd', 'apple'], gens: ['blackwell', 'ada', 'ampere', 'rdna4', 'rdna3', 'rdna2', 'apple'], minVRAM: 8, minRAM: 16 },
   'Hy4-flash': { os: ['windows', 'linux'], makers: ['nvidia'], gens: ['blackwell', 'ada'], minVRAM: 8, minRAM: 32 },
@@ -1775,6 +1732,7 @@ function makeMysteryGift(baseModel, best) {
 function syncMysteries(byBase, knownGifts) {
   for (const [baseModel, best] of byBase) {
     if (knownGifts.has(baseModel)) continue;
+    if (!(best.rank != null && best.rank <= 55)) continue; // only top-55 models become mystery presents
     let gift = GIFTS.find((g) => g.mystery && g.name === baseModel);
     if (!gift) {
       gift = makeMysteryGift(baseModel, best);
@@ -1785,7 +1743,8 @@ function syncMysteries(byBase, knownGifts) {
     }
   }
   for (const gift of [...GIFTS].filter((g) => g.mystery)) {
-    if (!byBase.has(gift.name)) {
+    const best = byBase.get(gift.name);
+    if (!best || !(best.rank != null && best.rank <= 55)) {
       GIFTS.splice(GIFTS.indexOf(gift), 1);
       removePresent(gift);
     }
