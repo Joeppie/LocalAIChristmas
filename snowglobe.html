@@ -282,7 +282,7 @@ const GIFTS = [
     who: 'Anyone serving GGUF locally on CPU or GPU', why: 'The portable C++ inference engine that made local GGUF serving practical.',
     url: 'https://github.com/ggml-org/llama.cpp', note: 'The portable C++ inference engine that made local GGUF serving practical.',
     models: [
-      { name: 'Any GGUF model (all 11 page models have GGUF quants)', vram: 'quant file size + KV', note: 'Q4_K_M ≈ 0.5 GB per 1B params + 2-4 GB KV; IQ1/IQ2 ≈ 0.25-0.35 GB per 1B params. E.g. Qwen3.8-Flash-Next UD-Q4_K_XL ≈ 107 GB file, UD-IQ1_S ≈ 66 GB.' },
+      { name: 'Any GGUF model (11 of 12 page models have GGUF quants — not Neutrino-2)', vram: 'quant file size + KV', note: 'Q4_K_M ≈ 0.5 GB per 1B params + 2-4 GB KV; IQ1/IQ2 ≈ 0.25-0.35 GB per 1B params. E.g. Qwen3.8-Flash-Next UD-Q4_K_XL ≈ 107 GB file, UD-IQ1_S ≈ 66 GB.' },
     ],
     offload: 'Multi-GPU: --split-mode layer/tensor splits the model across GPUs; -ngl/--gpu-layers offloads layers to the CPU when VRAM runs out (dense layers and experts can stay in RAM). No peer expert-compute pool.' },
   { name: 'Basalt', family: 'Local engine', kind: 'engine', color: '#92400e', ribbon: '#ffd166', motif: 'star',
@@ -366,21 +366,21 @@ const GIFTS = [
     who: 'First-time local users who want pull, run, chat in one command', why: 'The friendly front door for local models.',
     url: 'https://github.com/ollama/ollama', note: 'The friendly front door for local models — pull, run, chat in one command.',
     models: [
-      { name: 'Any model in the Ollama library', vram: 'quant file size + KV', note: 'Ships as a GGUF-style quant; VRAM ≈ model file size + KV cache (roughly 0.5 GB per 1B params at Q4_K_M). All 11 page models exist as GGUF quants.' },
+      { name: 'Any model in the Ollama library', vram: 'quant file size + KV', note: 'Ships as a GGUF-style quant; VRAM ≈ model file size + KV cache (roughly 0.5 GB per 1B params at Q4_K_M). 11 of 12 page models have GGUF quants (Neutrino-2 is Apple-Silicon native only).' },
     ],
     offload: 'Layer offload to CPU when VRAM runs out; layers split across available GPUs by the client. No peer expert-compute pool like Basalt.' },
   { name: 'vLLM', family: 'vLLM project', kind: 'engine', color: '#0369a1', ribbon: '#ffffff', motif: 'star',
     who: 'High-throughput OpenAI-compatible serving', why: 'High-throughput serving with PagedAttention batching.',
     url: 'https://github.com/vllm-project/vllm', note: 'High-throughput OpenAI-compatible serving with PagedAttention batching. Qwen publishes vLLM recipes for Qwen3.8-Flash-Next (FP8 / NVFP4 server builds).',
     models: [
-      { name: 'Any HF model vLLM supports (incl. all 11 page models)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale, not a single consumer card.' },
+      { name: 'Any HF model vLLM supports (incl. the Qwen, DeepSeek, Hunyuan, Gemma, Mistral and GLM families; not Neutrino-2)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale, not a single consumer card.' },
     ],
     offload: 'Tensor parallel (and pipeline parallel) splits weights and KV across GPUs; --cpu-offload-gb moves expert/dense weights to CPU RAM. MoE experts are not given a peer-compute pool.' },
   { name: 'SGLang', family: 'SGLang project', kind: 'engine', color: '#854d0e', ribbon: '#ffffff', motif: 'snowflake',
     who: 'Structured and parallel generation at scale', why: 'RadixAttention serving engine, strong on structured and parallel generation.',
     url: 'https://github.com/sgl-project/sglang', note: 'RadixAttention serving engine, strong on structured and parallel generation. Qwen publishes a SGLang cookbook for Qwen3.8-Flash-Next.',
     models: [
-      { name: 'Any HF model SGLang supports (incl. all 11 page models)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale.' },
+      { name: 'Any HF model SGLang supports (incl. the Qwen, DeepSeek, Hunyuan, Gemma, Mistral and GLM families; not Neutrino-2)', vram: 'full precision ≈ 2 bytes/param + KV', note: 'FP8 ≈ 1 byte/param, NVFP4 ≈ 0.5 bytes/param, before KV cache. Qwen3.8-Flash-Next FP8 is 186 GB and NVFP4 133 GB as shipped — server-scale.' },
     ],
     offload: 'Tensor-parallel and expert-parallel routing across GPUs for MoE; CPU offload option for weights (--cpu-offload-gb). No Basalt-style RAM expert tier with peer compute.' },
 ];
@@ -1937,7 +1937,7 @@ function enginesThatRun(gift) {
     // a 4080 (Ada) cannot run Basalt (Blackwell only), so it must not be listed.
     if (hardwareState && !checkGift(e, hardwareState).ok) continue;
     for (const m of e.models) {
-      const generic = m.name.startsWith('Any ');
+      const generic = m.name.startsWith('Any ') && gift.name !== 'Neutrino-2'; // no GGUF/HF serving build exists for it
       if (generic || (ENGINE_ALIASES[m.name] || m.name) === gift.name) {
         out.push({ engine: e, vram: m.vram, note: m.note, generic });
         break;
