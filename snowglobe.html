@@ -217,8 +217,14 @@
     <div class="picker-title">Your hardware</div>
     <label>OS <select id="osSel"><option value="">Pick…</option>
       <option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option></select></label>
+    <label>Manufacturer <select id="makerSel">
+      <option value="">All manufacturers</option>
+      <option value="nvidia">NVIDIA</option><option value="amd">AMD</option>
+      <option value="apple">Apple</option><option value="unified">Unified memory (Apple and Spark)</option>
+      <option value="intel">Intel</option><option value="cpu">CPU only</option>
+    </select></label>
     <label>GPU / chip <select id="gpuSel"><option value="">Pick…</option></select></label>
-    <label>System RAM <select id="ramSel"><option value="">Pick…</option>
+    <label id="ramLabel">System RAM <select id="ramSel"><option value="">Pick…</option>
       <option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24 GB</option>
       <option value="32">32 GB</option><option value="48">48 GB</option><option value="64">64 GB</option>
       <option value="96">96 GB</option><option value="128">128 GB</option></select></label>
@@ -247,7 +253,7 @@
 
 <div id="compat" class="panel" aria-label="Compatibility matrix">
   <h2>Compatibility matrix</h2>
-  <p class="meta">Audited 2026-12-24 from each engine's own docs — one subagent per engine. “—” means the source states no floor; it is not zero. Full data: <a href="compatibility-matrix.json" target="_blank" rel="noopener">compatibility-matrix.json</a></p>
+  <p class="meta">Audited 2026-12-25 from primary sources. “—” means no stated floor; combined-memory targets are labeled separately. Full data: <a href="compatibility-matrix.json" target="_blank" rel="noopener">compatibility-matrix.json</a></p>
   <div id="compatBody"><p class="meta">Open to load.</p></div>
 </div>
 
@@ -274,7 +280,7 @@ const GIFTS = [
     url: 'https://huggingface.co/Qwen/Qwen3.8-27B', note: 'Dense 27B VLM (Qwen3.5 architecture), Apache-2.0. Basalt lists a dense NVFP4 pack (16.0 GiB with the block drafter, up to 8 GPUs; no MoE expert offload, but embedding/vision use RAM); GGUF quants are available from ggml-org/llama.cpp and Unsloth.' },
   { name: 'DeepSeek-V4.1-Flash', family: 'DeepSeek', kind: 'model', color: '#4d6bfe', ribbon: '#a5b4fc', motif: 'snowflake', size: 'huge',
     who: 'Users needing a multimodal MoE with controllable reasoning effort (1-100), up to 1M-token context, and compressed KV cache', why: 'Multimodal MoE (552B backbone, 8B prefill / 16B decode activation) focused on KV-cache compression and agentic workloads, with reasoning effort 1-100.',
-    url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Basalt STQ 1214 tiers target 128-256+ GB RAM depending on bpw (1.75 bpw: 128-192 GB; 2.25 bpw: 192 GB; 2.75 bpw: 192-256 GB; 3.25 bpw: 256 GB+ / multi-GPU); SSD spill is documented at 121 GiB RAM. Unsloth GGUF exists for both 1214 and 1017 revisions.' },
+    url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Basalt STQ 1214 tiers target 128-256+ GB RAM depending on bpw (1.75 bpw: 128-192 GB; 2.25 bpw: 192 GB; 2.75 bpw: 192-256 GB; 3.25 bpw: 256 GB+ / multi-GPU); SSD spill is documented at 121 GiB RAM. Unsloth GGUF exists for both 1214 and 1017 revisions. Unsloth\'s 1214 UD-IQ1_S and UD-IQ1_M rows list about 64 GB combined RAM + VRAM with Engram on SSD; this is a best-case target for those variants, not a universal floor.' },
   { name: 'Qwen4-35B-A3B', family: 'Qwen / Alibaba', kind: 'model', color: '#0891b2', ribbon: '#7c3aed', motif: 'tree', size: 'large',
     who: 'Anyone who wants a big model on a small active-parameter bill', why: '35B mixture-of-experts with 3B activated parameters per token, plus 20B n-gram embedding and 2B MTP.',
     url: 'https://huggingface.co/Qwen/Qwen4-35B-A3B', note: 'Basalt NVFP4/MXFP8 packs, split up to 8 GPUs; STQ 2.000bpw tier targets 6-8 GB and STQ packs run on one GPU only. PolyStrata: 8 GB VRAM with partial offloading; 16 GB is the smallest estimated RAM floor for UD-IQ2_XS, with larger tiers needing more RAM.' },
@@ -311,6 +317,8 @@ const GIFTS = [
       { name: 'Qwen3.8-Flash-Next', vram: 'UD-IQ4_XS 93.67 GB file', note: 'Among main-model 4-bit-class files, UD-IQ4_XS is 93.67 GB; UD-Q4_K_XL is 111.33 GB. No main-model Q4_K_M file (MTP sidecars exist). Runtime VRAM/RAM is not published.' },
       { name: 'Qwen3.8-27B', vram: 'UD-Q4_K_M 16.56 GB file', note: 'UD-Q4_K_M is 16.56 GB; UD-IQ4_XS is 14.35 GB. Runtime VRAM/RAM is not published.' },
       { name: 'DeepSeek-V4.1-Flash', vram: 'Engram-IQ4_NL 110.60 GB file', note: 'GGUF exports exist for both 1214 and 1017 revisions. Engram-IQ4_NL is 110.60 GB in both; runtime VRAM/RAM is not published.' },
+      { name: 'DeepSeek-V4.1-Flash (Unsloth UD-IQ1_S)', vram: '~64 GB combined RAM + VRAM', note: 'Unsloth 1214 guide: about 64 GB combined RAM + VRAM or unified memory with Engram on SSD; 233 GB SSD. The guide also gives 64-80 GB for 1-bit and around 128 GB in its run section, so 64 GB is a best-case setup target, not a universal DeepSeek minimum.', minCombined: 64 },
+      { name: 'DeepSeek-V4.1-Flash (Unsloth UD-IQ1_M)', vram: '~64 GB combined RAM + VRAM', note: 'Unsloth 1214 guide: about 64 GB combined RAM + VRAM or unified memory with Engram on SSD; 250 GB SSD. The guide also gives 64-80 GB for 1-bit and around 128 GB in its run section, so 64 GB is a best-case setup target, not a universal DeepSeek minimum.', minCombined: 64 },
       { name: 'Qwen4-35B-A3B', vram: 'UD-Q4_K_M 35.18 GB file', note: 'UD-Q4_K_M is 35.18 GB; UD-IQ4_XS is 32.04 GB. Runtime VRAM/RAM is not published.' },
       { name: 'Hy4-flash', vram: 'Q4_K_M 168.35 GB file', note: 'AngelSlim Q4_K_M is 168.35 GB; no unsloth Hy4-flash GGUF was found in the checked search. Runtime VRAM/RAM is not published.' },
       { name: 'Inkling 2 Mini', vram: 'UD-Q4_K_M 16.61 GB file', note: 'UD-Q4_K_M is 16.61 GB; UD-IQ4_XS is 15.73 GB. Runtime VRAM/RAM is not published.' },
@@ -1643,7 +1651,7 @@ function rebuildRankChart() {
             ${e.models.map((m) => `
               <div class="compat-row">
                 <span class="cm-name">${esc(m.model)}</span> ·
-                <span class="cm-fig">VRAM ${m.vram_min_gb == null ? '—' : esc(m.vram_min_gb) + ' GB'} · RAM ${m.ram_min_gb == null ? '—' : esc(m.ram_min_gb) + ' GB'}</span>
+                <span class="cm-fig">VRAM ${m.vram_min_gb == null ? '—' : esc(m.vram_min_gb) + ' GB'} · RAM ${m.ram_min_gb == null ? '—' : esc(m.ram_min_gb) + ' GB'}${m.combined_min_gb == null ? '' : ' · Combined ' + esc(m.combined_min_gb) + ' GB'}</span>
                 <span class="cm-conf">(${esc(m.confidence)})</span>
                 <div class="cm-note">${esc(m.gpu_notes)}</div>
                 <div class="cm-src">Source: ${esc(m.source)}</div>
@@ -1938,8 +1946,8 @@ const DEVICES = [
   { id: 'rtx3080', label: 'NVIDIA RTX 3080 (12 GB)', maker: 'nvidia', gen: 'ampere', vram: 12 },
   { id: 'rtx308010', label: 'NVIDIA RTX 3080 (10 GB)', maker: 'nvidia', gen: 'ampere', vram: 10 },
   { id: 'rtx2070', label: 'NVIDIA RTX 2070 (8 GB)', maker: 'nvidia', gen: 'turing', vram: 8 },
-  { id: 'dgxspark', label: 'NVIDIA DGX Spark (GB10, 128 GB unified)', maker: 'nvidia', gen: 'blackwell', vram: 122, mem: 128 },
-  { id: 'rtxspark', label: 'NVIDIA RTX Spark (N1X, 96 GB unified)', maker: 'nvidia', gen: 'blackwell', vram: 92, mem: 96 },
+  { id: 'dgxspark', label: 'NVIDIA DGX Spark (GB10, 128 GB unified)', maker: 'nvidia', gen: 'blackwell', vram: 122, unified: true, mem: 128 },
+  { id: 'rtxspark', label: 'NVIDIA RTX Spark (N1X, 96 GB unified)', maker: 'nvidia', gen: 'blackwell', vram: 92, unified: true, mem: 96 },
   { id: 'rx9070xt', label: 'AMD RX 9070 XT (16 GB)', maker: 'amd', gen: 'rdna4', vram: 16 },
   { id: 'rx9070', label: 'AMD RX 9070 (16 GB)', maker: 'amd', gen: 'rdna4', vram: 16 },
   { id: 'rx7900xtx', label: 'AMD RX 7900 XTX (24 GB)', maker: 'amd', gen: 'rdna3', vram: 24 },
@@ -1947,17 +1955,17 @@ const DEVICES = [
   { id: 'rx7800xt', label: 'AMD RX 7800 XT (16 GB)', maker: 'amd', gen: 'rdna3', vram: 16 },
   { id: 'rx6800xt', label: 'AMD RX 6800 XT (16 GB)', maker: 'amd', gen: 'rdna2', vram: 16 },
   { id: 'rx6600xt', label: 'AMD RX 6600 XT (8 GB)', maker: 'amd', gen: 'rdna2', vram: 8 },
-  { id: 'm1', label: 'Apple M1 (8 GB unified)', maker: 'apple', gen: 'apple', mem: 8 },
-  { id: 'm1-16', label: 'Apple M1 (16 GB unified)', maker: 'apple', gen: 'apple', mem: 16 },
-  { id: 'm2', label: 'Apple M2 (16 GB unified)', maker: 'apple', gen: 'apple', mem: 16 },
-  { id: 'm2-24', label: 'Apple M2 (24 GB unified)', maker: 'apple', gen: 'apple', mem: 24 },
-  { id: 'm3', label: 'Apple M3 (16 GB unified)', maker: 'apple', gen: 'apple', mem: 16 },
-  { id: 'm3-24', label: 'Apple M3 (24 GB unified)', maker: 'apple', gen: 'apple', mem: 24 },
-  { id: 'm4', label: 'Apple M4 (16 GB unified)', maker: 'apple', gen: 'apple', mem: 16 },
-  { id: 'm4-24', label: 'Apple M4 (24 GB unified)', maker: 'apple', gen: 'apple', mem: 24 },
-  { id: 'm5', label: 'Apple M5 (16 GB unified)', maker: 'apple', gen: 'apple', mem: 16 },
-  { id: 'm5-24', label: 'Apple M5 (24 GB unified)', maker: 'apple', gen: 'apple', mem: 24 },
-  { id: 'm5ultra', label: 'Apple M5 Ultra (128 GB unified)', maker: 'apple', gen: 'apple', mem: 128 },
+  { id: 'm1', label: 'Apple M1 (8 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 8 },
+  { id: 'm1-16', label: 'Apple M1 (16 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 16 },
+  { id: 'm2', label: 'Apple M2 (16 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 16 },
+  { id: 'm2-24', label: 'Apple M2 (24 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 24 },
+  { id: 'm3', label: 'Apple M3 (16 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 16 },
+  { id: 'm3-24', label: 'Apple M3 (24 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 24 },
+  { id: 'm4', label: 'Apple M4 (16 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 16 },
+  { id: 'm4-24', label: 'Apple M4 (24 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 24 },
+  { id: 'm5', label: 'Apple M5 (16 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 16 },
+  { id: 'm5-24', label: 'Apple M5 (24 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 24 },
+  { id: 'm5ultra', label: 'Apple M5 Ultra (128 GB unified)', maker: 'apple', gen: 'apple', unified: true, mem: 128 },
   { id: 'arcb70', label: 'Intel Arc B70 (32 GB)', maker: 'intel', gen: 'intel', vram: 32 },
   { id: 'arcb60', label: 'Intel Arc B60 (16 GB)', maker: 'intel', gen: 'intel', vram: 16 },
   { id: 'arca770', label: 'Intel Arc A770 (16 GB)', maker: 'intel', gen: 'intel', vram: 16 },
@@ -1983,6 +1991,17 @@ const HARDWARE_RULES = {
 function normalizeRule(r) {
   return { ...r, makers: Array.isArray(r.makers) ? r.makers : [r.makers] };
 }
+function memoryBudgets(hw) {
+  const device = hw?.device;
+  const vram = device ? (device.mem ?? device.vram) : undefined;
+  const ram = device?.mem ?? hw?.ram;
+  const unified = device?.mem != null;
+  return {
+    vram,
+    ram,
+    combined: unified ? device.mem : (vram !== undefined && ram !== undefined ? vram + ram : undefined),
+  };
+}
 function checkByRule(gift, hw) {
   // Partial picks count: a gift is disqualified as soon as ANY picked
   // characteristic (OS, GPU/chip, RAM) rules it out, even if the rest
@@ -1991,8 +2010,7 @@ function checkByRule(gift, hw) {
   if (gift.mystery) return { ok: true, unknown: true, reason: 'new to us — no hardware rule yet' };
   const r = HARDWARE_RULES[gift.name] ? normalizeRule(HARDWARE_RULES[gift.name]) : null;
   if (!r) return { ok: true, reason: 'no rule' };
-  const vram = hw.device ? (hw.device.mem ?? hw.device.vram) : undefined; // Apple: unified memory is the budget
-  const ram = hw.device?.mem ?? hw.ram;
+  const { vram, ram } = memoryBudgets(hw);
   if (hw.os && !r.os.includes(hw.os)) return { ok: false, reason: `needs ${r.os.join(' or ')}` };
   if (hw.device && !r.makers.includes(hw.device.maker)) return { ok: false, reason: `needs ${r.makers.join(' / ')} hardware` };
   if (gift.name === 'Neutrino-2' && hw.device?.maker === 'apple' && vram < 16)
@@ -2002,7 +2020,7 @@ function checkByRule(gift, hw) {
   if (hw.device && !r.gens.includes(hw.device.gen)) return { ok: false, reason: `generation ${hw.device.gen} not supported` };
   if (Array.isArray(r.tiers)) {
     const smallest = r.tiers[r.tiers.length - 1];
-    if (hw.device && hw.ram) {
+    if (hw.device && ram !== undefined) {
       for (const tier of r.tiers) {
         if (vram >= tier.minVRAM && ram >= tier.minRAM) {
           let reason = tier.note || 'fits';
@@ -2012,8 +2030,8 @@ function checkByRule(gift, hw) {
       }
       return { ok: false, reason: `needs at least ${smallest.minVRAM} GB VRAM + ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant}, lower quality)` };
     }
-    if (hw.device && vram < smallest.minVRAM) return { ok: false, reason: `needs at least ${smallest.minVRAM} GB VRAM (smallest quant: ${smallest.quant})` };
-    if (hw.ram && ram < smallest.minRAM) return { ok: false, reason: `needs at least ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant})` };
+    if (hw.device && vram !== undefined && vram < smallest.minVRAM) return { ok: false, reason: `needs at least ${smallest.minVRAM} GB VRAM (smallest quant: ${smallest.quant})` };
+    if (ram !== undefined && ram < smallest.minRAM) return { ok: false, reason: `needs at least ${smallest.minRAM} GB RAM (smallest quant: ${smallest.quant})` };
     return { ok: true, reason: 'fits what is picked so far' };
   }
   if (gift.name === 'AdaStack' && hw.device && vram < 16)
@@ -2030,16 +2048,20 @@ function checkByRule(gift, hw) {
 function engineLevelFits(engine, hw) {
   return checkByRule(engine, hw).ok;
 }
-// 'yes' = every stated floor passes; 'no' = a stated floor fails or the entry
-// is cloud-only; 'unknown' = the docs state no floor for this model.
+// 'yes' = every stated floor or combined-memory target passes; 'no' = a stated
+// floor fails or the entry is cloud-only; 'unknown' = the docs state no usable floor.
 function entryFit(entry, hw) {
   if (!hw || (!hw.os && !hw.device && !hw.ram)) return 'yes';
   if (hw.os && entry.os && !entry.os.includes(hw.os)) return 'no';
   if (entry.local === false) return 'no';
-  const vram = hw.device ? (hw.device.mem ?? hw.device.vram) : undefined;
-  const ram = hw.device?.mem ?? hw.ram;
+  const { vram, ram, combined } = memoryBudgets(hw);
+  if (entry.minCombined != null) {
+    if (combined === undefined) return 'unknown';
+    if (combined < entry.minCombined) return 'no';
+  }
   if (vram !== undefined && entry.minVram != null && vram < entry.minVram) return 'no';
   if (ram !== undefined && entry.minRam != null && ram < entry.minRam) return 'no';
+  if (entry.minCombined != null && entry.minVram == null && entry.minRam == null) return 'yes';
   if (entry.minVram == null || entry.minRam == null) return 'unknown';
   return 'yes';
 }
@@ -2093,14 +2115,14 @@ function checkGift(gift, hw) {
 // GLM-5.3-Flash, and PolyStrata's original V4 Flash row is a different
 // checkpoint from DeepSeek-V4.1-Flash.
 const ENGINE_ALIASES = { 'GLM 5.3 Flash': 'GLM-5.3-Flash', 'Gemma 4 26B-A4B': 'Gemma 4', 'Qwen3.8 Flash-Next': 'Qwen3.8-Flash-Next' };
-function enginesThatRun(gift) {
+function enginesThatRun(gift, hw = hardwareState) {
   if (gift.kind !== 'model') return [];
   const out = [];
   for (const e of GIFTS.filter((g) => g.kind === 'engine' && g.models)) {
     const entries = e.models.filter((m) => entryMatches(m, gift));
     if (!entries.length) continue;
-    if (hardwareState && !engineLevelFits(e, hardwareState)) continue;
-    const fits = entries.map((entry) => ({ entry, fit: hardwareState ? entryFit(entry, hardwareState) : 'yes' }));
+    if (hw && !engineLevelFits(e, hw)) continue;
+    const fits = entries.map((entry) => ({ entry, fit: hw ? entryFit(entry, hw) : 'yes' }));
     // Best variant first: a confirmed fit beats an unknown floor, then the
     // largest RAM tier (highest quality quant).
     const chosen = fits.filter((f) => f.fit !== 'no')
@@ -2134,16 +2156,18 @@ function applyHardware() {
     return;
   }
   hardwareState = partial; // partial picks disqualify as soon as one field rules a gift out
-  const complete = Boolean(partial.os && partial.device && partial.ram);
+  const complete = Boolean(partial.os && partial.device && (dev.unified || partial.ram));
   let good = 0;
   presents.forEach((pr) => {
     const v = checkGift(pr.userData.gift, hardwareState);
     if (v.ok) good++;
     setCoal(pr, !v.ok && !v.unknown);
   });
+  const deviceMemory = dev?.unified ? `${dev.mem} GB unified` : null;
+  const partialMemory = deviceMemory || (partial.ram ? `${partial.ram} GB RAM` : null);
   document.getElementById('hwSummary').innerHTML = complete
-    ? `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${dev.mem ? dev.mem + ' GB unified' : ram + ' GB RAM'}.`
-    : `<b>${good} of ${presents.length} gifts</b> fit ${[partial.os, partial.device?.label, partial.ram ? partial.ram + ' GB RAM' : null].filter(Boolean).join(' · ')} so far — gifts that can't run on it are coal.`;
+    ? `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${deviceMemory || ram + ' GB RAM'}.`
+    : `<b>${good} of ${presents.length} gifts</b> fit ${[partial.os, partial.device?.label, partialMemory].filter(Boolean).join(' · ')} so far — gifts that can't run on it are coal.`;
   buildGiftList(); // re-sort: compatible engines (Basalt first), then compatible models
   listItems.forEach((li, name) => {
     const v = checkGift(GIFTS.find((g) => g.name === name), hardwareState);
@@ -2154,15 +2178,65 @@ function applyHardware() {
 }
 {
   const gpuSel = document.getElementById('gpuSel');
-  for (const maker of ['nvidia', 'amd', 'apple', 'intel', 'cpu']) {
-    const group = document.createElement('optgroup');
-    group.label = { nvidia: 'NVIDIA', amd: 'AMD', apple: 'Apple', intel: 'Intel', cpu: 'Other' }[maker];
-    DEVICES.filter((d) => d.maker === maker).forEach((d) => {
-      const opt = document.createElement('option'); opt.value = d.id; opt.textContent = d.label; group.appendChild(opt);
-    });
-    gpuSel.appendChild(group);
+  const makerSel = document.getElementById('makerSel');
+  const ramSel = document.getElementById('ramSel');
+  const ramLabel = document.getElementById('ramLabel');
+  const makerLabels = { nvidia: 'NVIDIA', amd: 'AMD', apple: 'Apple', intel: 'Intel', cpu: 'Other' };
+  let discreteRam = ramSel.value;
+
+  const selectedDevice = () => DEVICES.find((d) => d.id === gpuSel.value);
+  const matchesMaker = (device) => {
+    const selected = makerSel.value;
+    if (!selected) return true;
+    return selected === 'unified' ? Boolean(device.unified) : device.maker === selected;
+  };
+
+  function syncRam() {
+    const device = selectedDevice();
+    if (device?.unified) {
+      if (!ramSel.disabled) discreteRam = ramSel.value;
+      ramSel.value = String(device.mem);
+      ramSel.disabled = true;
+      ramLabel.firstChild.textContent = 'System RAM (unified) ';
+    } else {
+      ramSel.disabled = false;
+      ramLabel.firstChild.textContent = 'System RAM ';
+      if (discreteRam) ramSel.value = discreteRam;
+    }
   }
-  ['osSel', 'gpuSel', 'ramSel'].forEach((id) => document.getElementById(id).addEventListener('change', applyHardware));
+
+  function updateDevices() {
+    const previous = gpuSel.value;
+    gpuSel.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Pick…';
+    gpuSel.appendChild(placeholder);
+    for (const maker of ['nvidia', 'amd', 'apple', 'intel', 'cpu']) {
+      const devices = DEVICES.filter((d) => d.maker === maker && matchesMaker(d));
+      if (!devices.length) continue;
+      const group = document.createElement('optgroup');
+      group.label = makerLabels[maker];
+      devices.forEach((device) => {
+        const option = document.createElement('option');
+        option.value = device.id;
+        option.textContent = device.label;
+        group.appendChild(option);
+      });
+      gpuSel.appendChild(group);
+    }
+    gpuSel.value = [...gpuSel.options].some((option) => option.value === previous) ? previous : '';
+    syncRam();
+  }
+
+  gpuSel.addEventListener('change', () => { syncRam(); applyHardware(); });
+  makerSel.addEventListener('change', () => { updateDevices(); applyHardware(); });
+  ramSel.addEventListener('change', () => {
+    if (!ramSel.disabled) discreteRam = ramSel.value;
+    applyHardware();
+  });
+  document.getElementById('osSel').addEventListener('change', applyHardware);
+  updateDevices();
 }
 
 /* --------------------------- picking (raycast) --------------------------- */
