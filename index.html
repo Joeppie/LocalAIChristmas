@@ -217,12 +217,6 @@
     <div class="picker-title">Your hardware</div>
     <label>OS <select id="osSel"><option value="">Pick…</option>
       <option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option></select></label>
-    <label>Manufacturer <select id="makerSel">
-      <option value="">All manufacturers</option>
-      <option value="nvidia">NVIDIA</option><option value="amd">AMD</option>
-      <option value="apple">Apple</option><option value="unified">Unified memory (Apple and Spark)</option>
-      <option value="intel">Intel</option><option value="cpu">CPU only</option>
-    </select></label>
     <label>GPU / chip <select id="gpuSel"><option value="">Pick…</option></select></label>
     <label id="ramLabel">System RAM <select id="ramSel"><option value="">Pick…</option>
       <option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24 GB</option>
@@ -2178,18 +2172,12 @@ function applyHardware() {
 }
 {
   const gpuSel = document.getElementById('gpuSel');
-  const makerSel = document.getElementById('makerSel');
   const ramSel = document.getElementById('ramSel');
   const ramLabel = document.getElementById('ramLabel');
   const makerLabels = { nvidia: 'NVIDIA', amd: 'AMD', apple: 'Apple', intel: 'Intel', cpu: 'Other' };
   let discreteRam = ramSel.value;
 
   const selectedDevice = () => DEVICES.find((d) => d.id === gpuSel.value);
-  const matchesMaker = (device) => {
-    const selected = makerSel.value;
-    if (!selected) return true;
-    return selected === 'unified' ? Boolean(device.unified) : device.maker === selected;
-  };
 
   function syncRam() {
     const device = selectedDevice();
@@ -2205,38 +2193,25 @@ function applyHardware() {
     }
   }
 
-  function updateDevices() {
-    const previous = gpuSel.value;
-    gpuSel.innerHTML = '';
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = 'Pick…';
-    gpuSel.appendChild(placeholder);
-    for (const maker of ['nvidia', 'amd', 'apple', 'intel', 'cpu']) {
-      const devices = DEVICES.filter((d) => d.maker === maker && matchesMaker(d));
-      if (!devices.length) continue;
-      const group = document.createElement('optgroup');
-      group.label = makerLabels[maker];
-      devices.forEach((device) => {
-        const option = document.createElement('option');
-        option.value = device.id;
-        option.textContent = device.label;
-        group.appendChild(option);
-      });
-      gpuSel.appendChild(group);
-    }
-    gpuSel.value = [...gpuSel.options].some((option) => option.value === previous) ? previous : '';
-    syncRam();
+  for (const maker of ['nvidia', 'amd', 'apple', 'intel', 'cpu']) {
+    const group = document.createElement('optgroup');
+    group.label = makerLabels[maker];
+    DEVICES.filter((d) => d.maker === maker).forEach((device) => {
+      const option = document.createElement('option');
+      option.value = device.id;
+      option.textContent = device.label;
+      group.appendChild(option);
+    });
+    gpuSel.appendChild(group);
   }
 
   gpuSel.addEventListener('change', () => { syncRam(); applyHardware(); });
-  makerSel.addEventListener('change', () => { updateDevices(); applyHardware(); });
   ramSel.addEventListener('change', () => {
     if (!ramSel.disabled) discreteRam = ramSel.value;
     applyHardware();
   });
   document.getElementById('osSel').addEventListener('change', applyHardware);
-  updateDevices();
+  syncRam();
 }
 
 /* --------------------------- picking (raycast) --------------------------- */
