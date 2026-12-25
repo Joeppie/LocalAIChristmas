@@ -272,9 +272,9 @@ const GIFTS = [
     who: 'Locals who want a compact dense Qwen3.8 with vision',
     why: 'Qwen3.8-27B is the compact dense, vision-language member of the Qwen3.8 family: 27B parameters, 262K native context, Apache-2.0. Basalt has a dense NVFP4 pack (16.0 GiB with the block drafter); Unsloth publishes GGUF quants including Q8_0.',
     url: 'https://huggingface.co/Qwen/Qwen3.8-27B', note: 'Dense 27B VLM (Qwen3.5 architecture), Apache-2.0. Basalt lists a dense NVFP4 pack (16.0 GiB with the block drafter, up to 8 GPUs; no MoE expert offload, but embedding/vision use RAM); GGUF quants are available from ggml-org/llama.cpp and Unsloth.' },
-  { name: 'DeepSeek-V4.1-Flash', family: 'DeepSeek', kind: 'model', color: '#4d6bfe', ribbon: '#a5b4fc', motif: 'snowflake', size: 'huge',
+  { name: 'DeepSeek-V4.1-Flash', family: 'DeepSeek', kind: 'model', color: '#4d6bfe', ribbon: '#a5b4fc', motif: 'snowflake', size: 'huge', minRam: 64,
     who: 'Users needing a multimodal MoE with controllable reasoning effort (1-100), up to 1M-token context, and compressed KV cache', why: 'Multimodal MoE (552B backbone, 8B prefill / 16B decode activation) focused on KV-cache compression and agentic workloads, with reasoning effort 1-100.',
-    url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Basalt STQ 1214 tiers target 128-256+ GB RAM depending on bpw (1.75 bpw: 128-192 GB; 2.25 bpw: 192 GB; 2.75 bpw: 192-256 GB; 3.25 bpw: 256 GB+ / multi-GPU); SSD spill is documented at 121 GiB RAM. Unsloth GGUF exists for both 1214 and 1017 revisions. Unsloth\'s 1214 UD-IQ1_S and UD-IQ1_M rows list about 64 GB combined RAM + VRAM with Engram on SSD; this is a best-case target for those variants, not a universal floor.' },
+    url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', note: 'Basalt STQ 1214 tiers target 128-256+ GB RAM depending on bpw (1.75 bpw: 128-192 GB; 2.25 bpw: 192 GB; 2.75 bpw: 192-256 GB; 3.25 bpw: 256 GB+ / multi-GPU); SSD spill is documented at 121 GiB RAM. Unsloth GGUF exists for both 1214 and 1017 revisions. Unsloth\'s 1214 UD-IQ1_S and UD-IQ1_M rows list about 64 GB combined RAM + VRAM with Engram on SSD; this is a best-case target for those variants, not a universal floor. The picker uses a conservative 64 GB system-RAM floor for this model.' },
   { name: 'Qwen4-35B-A3B', family: 'Qwen / Alibaba', kind: 'model', color: '#0891b2', ribbon: '#7c3aed', motif: 'tree', size: 'large',
     who: 'Anyone who wants a big model on a small active-parameter bill', why: '35B mixture-of-experts with 3B activated parameters per token, plus 20B n-gram embedding and 2B MTP.',
     url: 'https://huggingface.co/Qwen/Qwen4-35B-A3B', note: 'Basalt NVFP4/MXFP8 packs, split up to 8 GPUs; STQ 2.000bpw tier targets 6-8 GB and STQ packs run on one GPU only. PolyStrata: 8 GB VRAM with partial offloading; 16 GB is the smallest estimated RAM floor for UD-IQ2_XS, with larger tiers needing more RAM.' },
@@ -311,8 +311,8 @@ const GIFTS = [
       { name: 'Qwen3.8-Flash-Next', vram: 'UD-IQ4_XS 93.67 GB file', note: 'Among main-model 4-bit-class files, UD-IQ4_XS is 93.67 GB; UD-Q4_K_XL is 111.33 GB. No main-model Q4_K_M file (MTP sidecars exist). Runtime VRAM/RAM is not published.' },
       { name: 'Qwen3.8-27B', vram: 'UD-Q4_K_M 16.56 GB file', note: 'UD-Q4_K_M is 16.56 GB; UD-IQ4_XS is 14.35 GB. Runtime VRAM/RAM is not published.' },
       { name: 'DeepSeek-V4.1-Flash', vram: 'Engram-IQ4_NL 110.60 GB file', note: 'GGUF exports exist for both 1214 and 1017 revisions. Engram-IQ4_NL is 110.60 GB in both; runtime VRAM/RAM is not published.' },
-      { name: 'DeepSeek-V4.1-Flash (Unsloth UD-IQ1_S)', vram: '~64 GB combined RAM + VRAM', note: 'Unsloth 1214 guide: about 64 GB combined RAM + VRAM or unified memory with Engram on SSD; 233 GB SSD. The guide also gives 64-80 GB for 1-bit and around 128 GB in its run section, so 64 GB is a best-case setup target, not a universal DeepSeek minimum.', minCombined: 64 },
-      { name: 'DeepSeek-V4.1-Flash (Unsloth UD-IQ1_M)', vram: '~64 GB combined RAM + VRAM', note: 'Unsloth 1214 guide: about 64 GB combined RAM + VRAM or unified memory with Engram on SSD; 250 GB SSD. The guide also gives 64-80 GB for 1-bit and around 128 GB in its run section, so 64 GB is a best-case setup target, not a universal DeepSeek minimum.', minCombined: 64 },
+      { name: 'DeepSeek-V4.1-Flash (Unsloth UD-IQ1_S)', vram: '~64 GB combined RAM + VRAM', note: 'Unsloth 1214 guide: about 64 GB combined RAM + VRAM or unified memory with Engram on SSD; 233 GB SSD. The guide also gives 64-80 GB for 1-bit and around 128 GB in its run section, so 64 GB is a best-case setup target, not a universal DeepSeek minimum.', minCombined: 64, minRam: 64 },
+      { name: 'DeepSeek-V4.1-Flash (Unsloth UD-IQ1_M)', vram: '~64 GB combined RAM + VRAM', note: 'Unsloth 1214 guide: about 64 GB combined RAM + VRAM or unified memory with Engram on SSD; 250 GB SSD. The guide also gives 64-80 GB for 1-bit and around 128 GB in its run section, so 64 GB is a best-case setup target, not a universal DeepSeek minimum.', minCombined: 64, minRam: 64 },
       { name: 'Qwen4-35B-A3B', vram: 'UD-Q4_K_M 35.18 GB file', note: 'UD-Q4_K_M is 35.18 GB; UD-IQ4_XS is 32.04 GB. Runtime VRAM/RAM is not published.' },
       { name: 'Hy4-flash', vram: 'Q4_K_M 168.35 GB file', note: 'AngelSlim Q4_K_M is 168.35 GB; no unsloth Hy4-flash GGUF was found in the checked search. Runtime VRAM/RAM is not published.' },
       { name: 'Inkling 2 Mini', vram: 'UD-Q4_K_M 16.61 GB file', note: 'UD-Q4_K_M is 16.61 GB; UD-IQ4_XS is 15.73 GB. Runtime VRAM/RAM is not published.' },
@@ -1996,11 +1996,28 @@ function memoryBudgets(hw) {
     combined: unified ? device.mem : (vram !== undefined && ram !== undefined ? vram + ram : undefined),
   };
 }
+function invalidHardwareReason(hw) {
+  if (!hw?.os || !hw?.device) return null;
+  if (hw.os === 'macos' && !['apple', 'cpu'].includes(hw.device.maker))
+    return `${hw.device.label} is not supported on macOS`;
+  if (hw.os === 'windows' && hw.device.maker === 'apple')
+    return `${hw.device.label} is not supported on Windows`;
+  return null;
+}
+function modelRamFloorReason(gift, hw) {
+  if (gift.minRam == null) return null;
+  const { ram } = memoryBudgets(hw);
+  if (ram !== undefined && ram < gift.minRam)
+    return `${gift.name} needs ${gift.minRam} GB+ system RAM (you have ${ram} GB)`;
+  return null;
+}
 function checkByRule(gift, hw) {
   // Partial picks count: a gift is disqualified as soon as ANY picked
   // characteristic (OS, GPU/chip, RAM) rules it out, even if the rest
   // of the form is still empty.
   if (!hw || (!hw.os && !hw.device && !hw.ram)) return { ok: true, reason: 'no hardware picked yet' };
+  const invalidHardware = invalidHardwareReason(hw);
+  if (invalidHardware) return { ok: false, reason: invalidHardware };
   if (gift.mystery) return { ok: true, unknown: true, reason: 'new to us — no hardware rule yet' };
   const r = HARDWARE_RULES[gift.name] ? normalizeRule(HARDWARE_RULES[gift.name]) : null;
   if (!r) return { ok: true, reason: 'no rule' };
@@ -2046,6 +2063,7 @@ function engineLevelFits(engine, hw) {
 // floor fails or the entry is cloud-only; 'unknown' = the docs state no usable floor.
 function entryFit(entry, hw) {
   if (!hw || (!hw.os && !hw.device && !hw.ram)) return 'yes';
+  if (invalidHardwareReason(hw)) return 'no';
   if (hw.os && entry.os && !entry.os.includes(hw.os)) return 'no';
   if (entry.local === false) return 'no';
   const { vram, ram, combined } = memoryBudgets(hw);
@@ -2055,7 +2073,7 @@ function entryFit(entry, hw) {
   }
   if (vram !== undefined && entry.minVram != null && vram < entry.minVram) return 'no';
   if (ram !== undefined && entry.minRam != null && ram < entry.minRam) return 'no';
-  if (entry.minCombined != null && entry.minVram == null && entry.minRam == null) return 'yes';
+  if (entry.minCombined != null) return 'yes';
   if (entry.minVram == null || entry.minRam == null) return 'unknown';
   return 'yes';
 }
@@ -2066,6 +2084,10 @@ function entryMatches(m, gift) {
 // A model is possible only if a fitting engine can run it: pick the
 // best fitting variant (largest RAM tier) from the best fitting engine.
 function modelHardwareVerdict(gift, hw) {
+  const invalidHardware = invalidHardwareReason(hw);
+  if (invalidHardware) return { ok: false, reason: invalidHardware };
+  const ramFloor = modelRamFloorReason(gift, hw);
+  if (ramFloor) return { ok: false, reason: ramFloor };
   const matches = GIFTS.filter((g) => g.kind === 'engine' && g.models)
     .map((engine) => ({ engine, entries: engine.models.filter((m) => entryMatches(m, gift)) }))
     .filter((x) => x.entries.length)
@@ -2093,6 +2115,8 @@ function checkGift(gift, hw) {
   // characteristic (OS, GPU/chip, RAM) rules it out, even if the rest
   // of the form is still empty.
   if (!hw || (!hw.os && !hw.device && !hw.ram)) return { ok: true, reason: 'no hardware picked yet' };
+  const invalidHardware = invalidHardwareReason(hw);
+  if (invalidHardware) return { ok: false, reason: invalidHardware };
   if (gift.mystery) return { ok: true, unknown: true, reason: 'new to us — no hardware rule yet' };
   if (gift.kind === 'engine') {
     const base = checkByRule(gift, hw);
@@ -2111,6 +2135,7 @@ function checkGift(gift, hw) {
 const ENGINE_ALIASES = { 'GLM 5.3 Flash': 'GLM-5.3-Flash', 'Gemma 4 26B-A4B': 'Gemma 4', 'Qwen3.8 Flash-Next': 'Qwen3.8-Flash-Next' };
 function enginesThatRun(gift, hw = hardwareState) {
   if (gift.kind !== 'model') return [];
+  if (invalidHardwareReason(hw) || modelRamFloorReason(gift, hw)) return [];
   const out = [];
   for (const e of GIFTS.filter((g) => g.kind === 'engine' && g.models)) {
     const entries = e.models.filter((m) => entryMatches(m, gift));
@@ -2151,22 +2176,25 @@ function applyHardware() {
   }
   hardwareState = partial; // partial picks disqualify as soon as one field rules a gift out
   const complete = Boolean(partial.os && partial.device && (dev.unified || partial.ram));
+  const invalidHardware = invalidHardwareReason(partial);
   let good = 0;
   presents.forEach((pr) => {
     const v = checkGift(pr.userData.gift, hardwareState);
-    if (v.ok) good++;
+    if (v.ok && !v.unknown) good++;
     setCoal(pr, !v.ok && !v.unknown);
   });
   const deviceMemory = dev?.unified ? `${dev.mem} GB unified` : null;
   const partialMemory = deviceMemory || (partial.ram ? `${partial.ram} GB RAM` : null);
-  document.getElementById('hwSummary').innerHTML = complete
-    ? `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${deviceMemory || ram + ' GB RAM'}.`
-    : `<b>${good} of ${presents.length} gifts</b> fit ${[partial.os, partial.device?.label, partialMemory].filter(Boolean).join(' · ')} so far — gifts that can't run on it are coal.`;
+  document.getElementById('hwSummary').innerHTML = invalidHardware
+    ? `<b>Invalid hardware combination</b>: ${invalidHardware}.`
+    : complete
+      ? `<b>${good} of ${presents.length} gifts</b> work on ${dev.label} · ${os} · ${deviceMemory || ram + ' GB RAM'}.`
+      : `<b>${good} of ${presents.length} gifts</b> fit ${[partial.os, partial.device?.label, partialMemory].filter(Boolean).join(' · ')} so far — gifts that can't run on it are coal.`;
   buildGiftList(); // re-sort: compatible engines (Basalt first), then compatible models
   listItems.forEach((li, name) => {
     const v = checkGift(GIFTS.find((g) => g.name === name), hardwareState);
-    li.classList.toggle('ok', v.ok); li.classList.toggle('no', !v.ok);
-    li.querySelector('.verdict').textContent = v.ok ? '✓' : '✕';
+    li.classList.toggle('ok', v.ok && !v.unknown); li.classList.toggle('no', !v.ok);
+    li.querySelector('.verdict').textContent = v.unknown ? '?' : v.ok ? '✓' : '✕';
   });
   if (selected) selectGift(selected);
 }
